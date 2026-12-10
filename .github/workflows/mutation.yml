@@ -1,0 +1,108 @@
+name: Mutation
+
+# mutmut sobre el núcleo escrito a mano: clasificador, utf8, json_, reintentos, validacion, pedido y webhooks
+# (pyproject.toml, [tool.mutmut]). Tarda unos minutos y no decide un pull request: corre cada semana y a mano. El
+# puntaje por módulo queda en el resumen del job; bajo el umbral, el job falla. Ver CONTRIBUTING.md, «La mutación».
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      umbral:
+        description: Puntaje de mutación mínimo del total (entero de 0 a 100); por debajo, el job falla.
+        required: false
+        default: '85'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: mutmut (núcleo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      UV_PYTHON: '3.15'
+      UV_PYTHON_PREFERENCE: only-managed
+      UV_LOCKED: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate threshold
+        env:
+          UMBRAL: ${{ inputs.umbral }}
+        run: |
+          umbral="${UMBRAL:-85}"
+          if ! [[ "$umbral" =~ ^[0-9]{1,3}$ ]] || (( 10#$umbral > 100 )); then
+            echo "::error::umbral must be an integer from 0 to 100"
+            exit 1
+          fi
+          echo "UMBRAL_DE_MUTACION=$((10#$umbral))" >> "$GITHUB_ENV"
+      # Los vectores de conformidad matan buena parte de los mutantes. El mismo ref que verify.yml (una prueba,
+      # tests/test_flujos.py, exige que sean iguales): al subir la etiqueta, súbala en los dos.
+      - name: Conformance vectors (vectors-v4)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: enrolamiento/sdk-conformance
+          ref: a9dcd3e947db8212bded4592ddebecd20b362a05 # vectors-v4 branch; pin the vectors-v4 tag once it exists
+          path: sdk-conformance
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - name: Install the development tools (uv.lock)
+        run: uv sync
+      - name: mutmut
+        env:
+          ENROLAMIENTO_VECTORES: ${{ github.workspace }}/sdk-conformance/vectors
+        run: uv run mutmut run --max-children 4
+      - name: Mutation score in the job summary
+        if: always()
+        run: |
+          uv run mutmut results --all true > "$RUNNER_TEMP/mutantes.txt" || true
+          uv run python -I - "$RUNNER_TEMP/mutantes.txt" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import collections
+          import os
+          import sys
+
+          cuentas: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
+          with open(sys.argv[1], encoding="utf-8") as archivo:
+              for linea in archivo:
+                  nombre, _, estado = linea.strip().rpartition(": ")
+                  if nombre:
+                      cuentas[nombre.split(".x_")[0].split(".xǁ")[0]][estado] += 1
+
+          def puntaje(c: collections.Counter[str]) -> float | None:
+              validos = c["killed"] + c["timeout"] + c["survived"] + c["suspicious"] + c["no tests"]
+              return None if validos == 0 else 100 * (c["killed"] + c["timeout"]) / validos
+
+          total: collections.Counter[str] = sum(cuentas.values(), collections.Counter())
+          umbral = int(os.environ["UMBRAL_DE_MUTACION"])
+          print("## Mutation testing\n")
+          if not cuentas:
+              print("mutmut did not produce results.")
+              sys.exit(1)
+          final = puntaje(total) or 0.0
+          print(f"**Mutation score: {final:.1f} %** (break threshold: {umbral})\n")
+          print("| Module | Score | Killed | Timeout | Survived | Suspicious | No tests |")
+          print("|---|---|---|---|---|---|---|")
+          for modulo, c in sorted(cuentas.items()):
+              p = puntaje(c)
+              texto = "n/a" if p is None else f"{p:.1f} %"
+              print(
+                  f"| `{modulo}` | {texto} | {c['killed']} | {c['timeout']} | {c['survived']} | {c['suspicious']}"
+                  f" | {c['no tests']} |"
+              )
+          if final < umbral:
+              print(f"::error::mutation score {final:.1f} % is below the threshold {umbral}", file=sys.stderr)
+              sys.exit(1)
+          PY
