@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Ningún job corre para las etiquetas v0.0.0-prueba.<n> de probar-app.yml: se borran antes de que el checkout las
+  # encuentre, y la corrida fallaría sin decir nada del código (es el mismo commit de main, ya probado). Con `push`
+  # solo a main no llegan, pero la condición queda por si el disparador se abre.
+  #
+  # Los pasos están en verify.yml. Las comprobaciones completas (código generado, wheel y sdist) corren en una celda.
+  linux:
+    name: Python ${{ matrix.python }}
+    if: ${{ !startsWith(github.ref, 'refs/tags/v0.0.0-prueba.') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Las mismas que los clasificadores de pyproject.toml (tests/test_empaquetado.py lo comprueba).
+        python: ['3.11', '3.12', '3.13', '3.14', '3.15']
+    uses: ./.github/workflows/verify.yml
+    permissions:
+      contents: read
+    with:
+      python: ${{ matrix.python }}
+      completa: ${{ matrix.python == '3.11' }}
+
+  windows:
+    name: Windows, Python ${{ matrix.python }}
+    if: ${{ !startsWith(github.ref, 'refs/tags/v0.0.0-prueba.') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.15']
+    uses: ./.github/workflows/verify.yml
+    permissions:
+      contents: read
+    with:
+      python: ${{ matrix.python }}
+      sistema: windows-latest
+      completa: false
+
+  # Sin GIL: informa y no frena (PEP 779 lo da por soportado pero opcional). Corre la prueba de hilos sin el candado
+  # global, donde una carrera en el primer pedido sí se ve.
+  free-threaded:
+    name: Python 3.15t (informativa)
+    if: ${{ !startsWith(github.ref, 'refs/tags/v0.0.0-prueba.') }}
+    uses: ./.github/workflows/verify.yml
+    permissions:
+      contents: read
+    with:
+      python: 3.15t
+      completa: false
+      informativa: true

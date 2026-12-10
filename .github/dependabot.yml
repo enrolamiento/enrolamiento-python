@@ -1,0 +1,20 @@
+version: 2
+updates:
+  # Las herramientas de desarrollo de [dependency-groups] (pyproject.toml), fijadas en uv.lock. El SDK no tiene
+  # dependencias de runtime. hatchling (build-system.requires, fijado exacto) no lo sube Dependabot: se sube a mano.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      dev:
+        patterns: ['*']
+
+  # verify.yml y ci.yml fijan las acciones por SHA con un comentario con su etiqueta (`# v7.0.1`):
+  # Dependabot actualiza el SHA y el comentario juntos.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday

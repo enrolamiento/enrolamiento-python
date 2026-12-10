@@ -1,0 +1,177 @@
+name: Verify
+
+# La verificación del SDK en una versión de Python, para llamarla desde otro flujo
+# (`uses: ./.github/workflows/verify.yml`): la llaman ci.yml, una vez por cada celda de su matriz, y release.yml, antes
+# de publicar. Es la lista de pasos que tiene que pasar un commit para publicarse; se escribe una sola vez, acá: si la
+# CI de `main` está en verde, `main` está publicable. No ve ningún secreto.
+on:
+  workflow_call:
+    inputs:
+      python:
+        description: Versión de Python para uv (3.11 … 3.15, o 3.15t, la variante sin GIL).
+        required: true
+        type: string
+      sistema:
+        description: El runner (ubuntu-latest o windows-latest).
+        required: false
+        default: ubuntu-latest
+        type: string
+      completa:
+        description: >-
+          Además, el código generado al día, y el wheel y el sdist reproducibles, revisados e instalados en un venv
+          limpio y subidos como el artifact `paquete`. La CI los corre en una sola celda.
+        required: false
+        default: true
+        type: boolean
+      informativa:
+        description: >-
+          Una celda que informa y no frena: su falla no hace fallar la corrida (la de 3.15t). Un job que llama a un
+          flujo reutilizable no admite continue-on-error; por eso va acá.
+        required: false
+        default: false
+        type: boolean
+      ref:
+        description: Commit que se prueba; vacío, el del evento (el de la ejecución, o el merge de un pull request).
+        required: false
+        default: ''
+        type: string
+    outputs:
+      sha:
+        description: El commit que se probó.
+        value: ${{ jobs.verify.outputs.sha }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ${{ inputs.sistema }}
+    timeout-minutes: 20
+    continue-on-error: ${{ inputs.informativa }}
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      # El Python de cada celda lo instala uv (python-build-standalone), el mismo en Linux y en Windows, y no el del
+      # runner: así 3.15t existe en las dos.
+      UV_PYTHON: ${{ inputs.python }}
+      UV_PYTHON_PREFERENCE: only-managed
+      UV_LOCKED: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Tested commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # Sin caché: release.yml llama a este flujo, y una caché compartida con los pull requests es un camino para
+      # meter algo en lo que se publica. Las herramientas se bajan en segundos.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.13
+          enable-cache: false
+      # Fijado a una etiqueta, nunca a main; subir de etiqueta es un cambio del SDK. Va en todas las celdas: las
+      # pruebas de vectores fallan, no se saltean, si falta ENROLAMIENTO_VECTORES.
+      # TODO(integrador): vectors-v4, cuando la Task 1 la publique.
+      - name: Conformance vectors (vectors-v3)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: enrolamiento/sdk-conformance
+          ref: vectors-v3
+          path: sdk-conformance
+          persist-credentials: false
+      - name: Install the development tools (uv.lock)
+        run: uv sync
+      - name: Python in use
+        run: uv run python -VV
+      - name: Lint (ruff)
+        run: uv run ruff check --output-format=github
+      - name: Types (mypy)
+        run: uv run mypy
+      - name: Types (pyright)
+        run: uv run pyright
+      # pytest sale con 5 si no encontró ninguna prueba: una configuración rota no pasa por verde.
+      - name: Tests with coverage
+        env:
+          ENROLAMIENTO_VECTORES: ${{ github.workspace }}/sdk-conformance/vectors
+        run: |
+          codigo=0
+          uv run coverage run -m pytest || codigo=$?
+          if [ "$codigo" -eq 5 ]; then
+            echo "::error::pytest no encontró ninguna prueba."
+            exit 1
+          fi
+          if [ "$codigo" -ne 0 ]; then exit "$codigo"; fi
+          uv run coverage report
+      - name: Generated code matches the catalog
+        if: inputs.completa
+        run: |
+          if [ -f tools/generate.py ]; then
+            uv run python tools/generate.py --check
+          else
+            echo "::warning::todavía no hay tools/generate.py."
+          fi
+      # Con hatchling fijado exacto y SOURCE_DATE_EPOCH del commit, dos builds dan los mismos bytes.
+      - name: Build the wheel and the sdist, twice
+        if: inputs.completa
+        run: |
+          umask 022
+          SOURCE_DATE_EPOCH="$(git log -1 --pretty=%ct)"
+          export SOURCE_DATE_EPOCH
+          uv build --no-sources --out-dir "$RUNNER_TEMP/paquete"
+          uv build --no-sources --out-dir "$RUNNER_TEMP/otra-vez"
+          (cd "$RUNNER_TEMP/paquete" && sha256sum -- *) > "$RUNNER_TEMP/sumas"
+          (cd "$RUNNER_TEMP/otra-vez" && sha256sum -c "$RUNNER_TEMP/sumas")
+          cat "$RUNNER_TEMP/sumas"
+      - name: Package contents
+        if: inputs.completa
+        env:
+          ENROLAMIENTO_DIST: ${{ runner.temp }}/paquete
+        run: uv run pytest -p no:cacheprovider tests/test_empaquetado.py
+      # Lo instalado, no el árbol: un venv limpio, fuera del repositorio, con `python -I` (sin el directorio actual
+      # ni PYTHONPATH en sys.path). El wheel, y después el sdist, que se arma de nuevo desde cero.
+      - name: Install the wheel and the sdist in clean venvs
+        if: inputs.completa
+        run: |
+          esperada="$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' src/enrolamiento/_version.py)"
+          test -n "$esperada"
+          cd "$RUNNER_TEMP"
+          for archivo in paquete/*.whl paquete/*.tar.gz; do
+            rm -rf limpio
+            uv venv --no-project --python "$UV_PYTHON" limpio
+            uv pip install --no-config --python limpio "$archivo"
+            if [ -x limpio/bin/python ]; then py=limpio/bin/python; else py=limpio/Scripts/python.exe; fi
+            "$py" -I -c '
+          import importlib.metadata, sys
+          import enrolamiento
+          esperada = sys.argv[1]
+          assert enrolamiento.VERSION == esperada, (enrolamiento.VERSION, esperada)
+          assert importlib.metadata.version("enrolamiento") == esperada
+          assert "site-packages" in enrolamiento.__file__, enrolamiento.__file__
+          print("enrolamiento", enrolamiento.VERSION, "desde", enrolamiento.__file__)
+          ' "$esperada"
+          done
+      # TODO(Task 8): el humo contra Prism con los ejemplos generados, sobre el wheel instalado. Como en ci.yml del
+      # SDK de .NET: setup-node, `npx --yes @stoplight/prism-cli@5.14.2 mock contract/openapi.json -h 127.0.0.1 -p 4010`,
+      # esperar el puerto y correr las pruebas de humo con ENROLAMIENTO_PRISM_URL=http://127.0.0.1:4010.
+      # - name: Smoke test against Prism
+      #   if: inputs.completa
+      #   run: …
+      # Al final, después de todas las pruebas: release.yml publica estos mismos archivos.
+      - name: Upload the package
+        if: inputs.completa
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paquete
+          path: |
+            ${{ runner.temp }}/paquete/*.whl
+            ${{ runner.temp }}/paquete/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
