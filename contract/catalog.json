@@ -1,0 +1,5724 @@
+{
+  "enums": [
+    {
+      "descripcion": "Ambientes del SII.",
+      "nombre": "Ambiente",
+      "tipo": "entero",
+      "valores": [
+        {
+          "descripcion": "Homologación.",
+          "nombre": "Homologacion",
+          "valor": 0
+        },
+        {
+          "descripcion": "Producción.",
+          "nombre": "Produccion",
+          "valor": 1
+        }
+      ]
+    },
+    {
+      "descripcion": "Clasificaciones de los tipos de errores.",
+      "nombre": "ClasificacionError",
+      "tipo": "entero",
+      "valores": [
+        {
+          "descripcion": "No se encuentra en error.",
+          "nombre": "Ninguno",
+          "valor": 0
+        },
+        {
+          "descripcion": "Error del sistema. Este debe resolverse en enrolamiento.",
+          "nombre": "Sistema",
+          "valor": 1
+        },
+        {
+          "descripcion": "El usuario de la plataforma de enrolamiento puede resolver el problema.",
+          "nombre": "Admin",
+          "valor": 2
+        },
+        {
+          "descripcion": "El cliente debe resolver la situación.",
+          "nombre": "Cliente",
+          "valor": 3
+        }
+      ]
+    },
+    {
+      "descripcion": "Posible estados de la certificación.",
+      "nombre": "EstadoCertificacion",
+      "tipo": "entero",
+      "valores": [
+        {
+          "descripcion": "Creada, pero no comenzada aún.",
+          "nombre": "Creada",
+          "valor": 0
+        },
+        {
+          "descripcion": "En progreso.",
+          "nombre": "EnProgreso",
+          "valor": 1
+        },
+        {
+          "descripcion": "Finalizada.",
+          "nombre": "Completada",
+          "valor": 2
+        },
+        {
+          "descripcion": "Con error",
+          "nombre": "Error",
+          "valor": 3
+        }
+      ]
+    },
+    {
+      "descripcion": "Etapas por las que transita la certificación.",
+      "nombre": "EtapaCertificacion",
+      "tipo": "entero",
+      "valores": [
+        {
+          "descripcion": "En verificación del SII. Usualmente el representante legal puede tener situaciones pendientes en el SII.",
+          "nombre": "VerificacionSII",
+          "valor": 0
+        },
+        {
+          "descripcion": "Ingreso de datos.",
+          "nombre": "IngresoDatos",
+          "valor": 1
+        },
+        {
+          "descripcion": "Proceso en el SII.",
+          "nombre": "ConfiguracionSII",
+          "valor": 2
+        },
+        {
+          "descripcion": "Declaración final.",
+          "nombre": "DeclaracionFinal",
+          "valor": 3
+        },
+        {
+          "descripcion": "Finalizada",
+          "nombre": "Completada",
+          "valor": 4
+        }
+      ]
+    },
+    {
+      "descripcion": "Pasos por los que transita la certificación en el SII.",
+      "nombre": "PasoCertificacion",
+      "tipo": "entero",
+      "valores": [
+        {
+          "descripcion": "Aún no comienza el proceso.",
+          "nombre": "Ninguno",
+          "valor": 0
+        },
+        {
+          "descripcion": "Postulación.",
+          "nombre": "Postulacion",
+          "valor": 1
+        },
+        {
+          "descripcion": "Set de prueba.",
+          "nombre": "Prueba",
+          "valor": 2
+        },
+        {
+          "descripcion": "Set de simulación.",
+          "nombre": "Simulacion",
+          "valor": 3
+        },
+        {
+          "descripcion": "Set de intercambio.",
+          "nombre": "Intercambio",
+          "valor": 4
+        },
+        {
+          "descripcion": "Muestras impresas.",
+          "nombre": "MuestrasImpresas",
+          "valor": 5
+        }
+      ]
+    },
+    {
+      "descripcion": "Procesos que se pueden reiniciar de la certificación.",
+      "nombre": "ReiniciarProceso",
+      "tipo": "entero",
+      "valores": [
+        {
+          "descripcion": "Reiniciar la certificación para que comience desde el set de prueba nuevamente.",
+          "nombre": "Certificacion",
+          "valor": 0
+        },
+        {
+          "descripcion": "Rehacer solo las muestras impresas y enviarlas al SII.",
+          "nombre": "MuestrasImpresas",
+          "valor": 1
+        },
+        {
+          "descripcion": "Continuar la certificación que estaba en verificación SII.",
+          "nombre": "VerificacionSII",
+          "valor": 2
+        }
+      ]
+    },
+    {
+      "descripcion": "Sets posibles a certificar.",
+      "nombre": "Set",
+      "tipo": "entero",
+      "valores": [
+        {
+          "descripcion": "SET Básico (33, 56, 61)",
+          "nombre": "SetBasico",
+          "valor": 33
+        },
+        {
+          "descripcion": "SET Factura Exento (34, 56, 61)",
+          "nombre": "SetExento",
+          "valor": 34
+        },
+        {
+          "descripcion": "SET Boleta Afecta (39, 61)",
+          "nombre": "SetBoletaAfecta",
+          "valor": 39
+        },
+        {
+          "descripcion": "SET Boleta Exenta. (41, 61)",
+          "nombre": "SetBoletaExenta",
+          "valor": 41
+        },
+        {
+          "descripcion": "Set Liquidación (43)",
+          "nombre": "SetLiquidacion",
+          "valor": 43
+        },
+        {
+          "descripcion": "Set Factura Compra (46, 56, 61)",
+          "nombre": "SetFacturaCompra",
+          "valor": 46
+        },
+        {
+          "descripcion": "SET Guía de despacho (52)",
+          "nombre": "SetGuiaDespacho",
+          "valor": 52
+        },
+        {
+          "descripcion": "SET Exportación (110, 111, 112)",
+          "nombre": "SetExportacion",
+          "valor": 110
+        }
+      ]
+    }
+  ],
+  "esquemas": {
+    "Acteco": {
+      "descripcion": "Datos de la actividad economica.",
+      "propiedades": {
+        "AffectoIva": {
+          "descripcion": "Si es afecto a iva o no la actividad. (SI|NO)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Codigo": {
+          "descripcion": "Codigo de la actividad en el SII.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Nombre": {
+          "descripcion": "Nombre de la actividad.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "ActualizarCertificacion": {
+      "descripcion": "Datos de la certificación para actualizar. (Solo se actualizan los campos que no vengan nulos)",
+      "propiedades": {
+        "Certificado": {
+          "descripcion": "Actualizar los datos del certificado. (v2+)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Certificado",
+            "t": "ref"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionRegional": {
+          "descripcion": "Direccion regional",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Giro": {
+          "descripcion": "Giro comercial",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Productos": {
+          "descripcion": "Listado de productos. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Producto",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "RazonSocial": {
+          "descripcion": "Razon social",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Referencia": {
+          "descripcion": "Referencia",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Servicios": {
+          "descripcion": "Listado de servicios. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Servicio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Sets": {
+          "descripcion": "Sets a certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        }
+      }
+    },
+    "AnulacionMasivaRestultadoAnular": {
+      "descripcion": "Resultado de la anulación masiva de folios.",
+      "propiedades": {
+        "Anulados": {
+          "descripcion": "Cantidad de folios anulados",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "CafAutorizado": {
+      "descripcion": "Un CAF autorizado por el SII para la empresa y el tipo, segun el listado de reobtencion.",
+      "propiedades": {
+        "Cantidad": {
+          "descripcion": "Folios del CAF, con los dos extremos incluidos: FolioFinal - FolioInicial + 1. Es de solo lectura: la calcula la API.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FechaAutorizacion": {
+          "descripcion": "Fecha de autorizacion del CAF (yyyy-MM-dd).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "FolioFinal": {
+          "descripcion": "Ultimo folio del CAF, incluido.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FolioInicial": {
+          "descripcion": "Primer folio del CAF.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "CafSinRevisar": {
+      "descripcion": "Algo que no se pudo revisar: un tramo de CAF de un tipo, o un tipo entero.",
+      "propiedades": {
+        "FolioFinal": {
+          "descripcion": "Último folio del tramo que no se pudo revisar, incluido. Nulo cuando no se pudo revisar el tipo entero.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "entero"
+          }
+        },
+        "FolioInicial": {
+          "descripcion": "Primer folio del tramo que no se pudo revisar. Nulo cuando no se pudo revisar el tipo entero.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "entero"
+          }
+        },
+        "Motivo": {
+          "descripcion": "Por qué no se pudo revisar: `SIN_PERMISO` (el certificado no tiene permiso sobre el tipo), `CAF_EXCEDE_TOPE` (el CAF tiene más folios de los que el SII permite consultar de una vez) o `DATOS_INCONSISTENTES` (el SII informó datos que no cuadran).",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "TipoDocumento": {
+          "descripcion": "Tipo del documento DTE que no se pudo revisar.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "CafVencidoPorAnular": {
+      "descripcion": "Un CAF vencido con folios disponibles. Sus límites reales, su fecha, su vencimiento y los tramos de folios que el SII todavía no recibió ni anuló.",
+      "propiedades": {
+        "CafFinal": {
+          "descripcion": "Último folio del CAF, incluido: es el valor de cafFinal para anular.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "CafInicial": {
+          "descripcion": "Primer folio del CAF: es el valor de cafInicial para anular.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Disponibles": {
+          "descripcion": "Folios del CAF que el SII todavía no recibió ni anuló. Pueden incluir folios ya usados en documentos que aún no se enviaron al SII. No reemplazan al foliado propio para decidir qué folios anular.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Fecha": {
+          "descripcion": "Fecha de autorización del CAF en el SII, en formato yyyy-MM-dd.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "FechaVencimiento": {
+          "descripcion": "Primer día en que el CAF ya no vale según la Res. Ex. SII N° 58/2017, en formato yyyy-MM-dd. Desde ese día el SII rechaza los documentos con folios de este CAF.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "TipoDocumento": {
+          "descripcion": "Tipo del documento DTE del CAF.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "TramosDisponibles": {
+          "descripcion": "Los tramos de folios disponibles del CAF, ordenados de menor a mayor. Nunca es nula.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "RangoFolio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        }
+      }
+    },
+    "Certificacion": {
+      "descripcion": "Datos de la certificación.",
+      "propiedades": {
+        "Actecos": {
+          "descripcion": "Activiades economicas.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Acteco",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "ClasificacionError": {
+          "descripcion": "Clasificación del error, cuando la certificación está en estado de error.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "ClasificacionError",
+            "t": "enum"
+          }
+        },
+        "CodigoError": {
+          "descripcion": "Codigo de error.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Comentario": {
+          "descripcion": "Comentario del estado. Util cuando se encuentra en error.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion (Leida desde el SII)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionModificada": {
+          "descripcion": "Direccion modificada",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionRegional": {
+          "descripcion": "Direccion regional (Leida desde el SII)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionRegionalModificada": {
+          "descripcion": "Direccion regional modificada",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Estado": {
+          "descripcion": "Estado actual de la certificación.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "EstadoCertificacion",
+            "t": "enum"
+          }
+        },
+        "Etapa": {
+          "descripcion": "Etapa en que se encuentra la certificación.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "EtapaCertificacion",
+            "t": "enum"
+          }
+        },
+        "Fecha": {
+          "descripcion": "Fecha de creacion.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "FechaEstado": {
+          "descripcion": "Fecha del estado.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Giro": {
+          "descripcion": "Giro comercial (Leida desde el SII)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "GiroModificado": {
+          "descripcion": "Giro comercial modificada",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "HorasEnEstado": {
+          "descripcion": "Horas completas (unidad: horas; se trunca hacia abajo: 3 h 59 min son 3) que la certificación lleva sin que cambie nada de lo que se ve en esta respuesta. Se mide desde la más reciente entre `FechaEstado` y la fecha del último `CodigoError`, en hora de Chile. Un desfase de reloj devuelve 0; `null` significa que la certificación no tiene ninguna fecha de referencia. Un cambio de `PasoEnSII` que no mueva el estado interno de la certificación no lo reinicia.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "entero"
+          }
+        },
+        "PasoEnSII": {
+          "descripcion": "Paso en que se encuentra la certificación cuando su `Etapa` es `ConfiguracionSII` (2).",
+          "requerido": false,
+          "tipo": {
+            "nombre": "PasoCertificacion",
+            "t": "enum"
+          }
+        },
+        "Productos": {
+          "descripcion": "Listado de productos.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Producto",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "RUT": {
+          "descripcion": "RUT de la empresa que se certifica.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "RazonSocial": {
+          "descripcion": "Razon social (Leida desde el SII)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "RazonSocialModificada": {
+          "descripcion": "Razon social modificada",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Reinicios": {
+          "descripcion": "Cuántas veces se reinició esta certificación a pedido de alguien (unidad: veces; entero mayor o igual a 0, nunca `null`). Cuenta los reinicios por la API y los del portal de administración; no cuenta los reintentos automáticos del proceso. El contador es por certificación y arranca en 0.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Servicios": {
+          "descripcion": "Listado de servicios.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Servicio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Sets": {
+          "descripcion": "SETs para certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        }
+      }
+    },
+    "Certificado": {
+      "descripcion": "Datos del certificado digital.",
+      "propiedades": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "ConsultaMasivaRestultadoCAF": {
+      "descripcion": "Un CAF emitido para el RUT y el tipo de documento consultados: su rango de folios, la fecha y quién lo pidió.",
+      "propiedades": {
+        "Cantidad": {
+          "descripcion": "Cantidad de folios en el CAF.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Dueno": {
+          "descripcion": "Nombre de la persona que generó el CAF en el SII.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Fecha": {
+          "descripcion": "Fecha del CAF, como la informa el SII, en formato dd-mm-aaaa.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "FolioFinal": {
+          "descripcion": "Folio final del CAF.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FolioInicial": {
+          "descripcion": "Folio inicial del CAF.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "RUTDueno": {
+          "descripcion": "RUT de la persona que generó el CAF en el SII.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "ConsultaMasivaRestultadoListar": {
+      "descripcion": "Los CAF de una empresa para un tipo de documento: la respuesta de caf_v1_listar y de caf_v1_anulacion_masiva_listar.",
+      "propiedades": {
+        "Cafs": {
+          "descripcion": "Un elemento por CAF. En caf_v1_listar nunca es nula: es una lista vacía si el SII no lista CAF de ese tipo para la empresa.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "ConsultaMasivaRestultadoCAF",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        }
+      }
+    },
+    "ConteoDeFolios": {
+      "descripcion": "Cantidad de folios en cada estado.",
+      "propiedades": {
+        "Anulados": {
+          "descripcion": "Folios anulados en el SII.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Disponibles": {
+          "descripcion": "Folios que el SII todavía no recibió ni anuló: puede incluir folios ya usados en documentos que aún no se enviaron al SII. No reemplaza al foliado propio para decidir qué folios emitir ni qué folios anular.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Utilizados": {
+          "descripcion": "Folios de documentos que el SII ya recibió.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "CrearCertificacion": {
+      "descripcion": "Datos para crear una certificación: el certificado digital (PFX en base64 y su contraseña) y los sets a certificar.",
+      "propiedades": {
+        "CertData": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Sets": {
+          "descripcion": "Listado de sets a certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        },
+        "TodosSets": {
+          "descripcion": "Certificar todos los sets posibles según el SII. Si es `true`, `Sets` se ignora.",
+          "requerido": false,
+          "tipo": {
+            "t": "booleano"
+          }
+        }
+      }
+    },
+    "DatosReiniciar": {
+      "descripcion": "Reinicia la certificación y, opcionalmente, actualiza sus datos.",
+      "propiedades": {
+        "Certificado": {
+          "descripcion": "Actualizar los datos del certificado. (v2+)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Certificado",
+            "t": "ref"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionRegional": {
+          "descripcion": "Direccion regional",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Giro": {
+          "descripcion": "Giro comercial",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Motivo": {
+          "descripcion": "Motivo por el cual se reinicia la certificación.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Paso": {
+          "descripcion": null,
+          "requerido": false,
+          "tipo": {
+            "nombre": "ReiniciarProceso",
+            "t": "enum"
+          }
+        },
+        "Productos": {
+          "descripcion": "Listado de productos. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Producto",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "RazonSocial": {
+          "descripcion": "Razon social",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Referencia": {
+          "descripcion": "Referencia",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Servicios": {
+          "descripcion": "Listado de servicios. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Servicio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Sets": {
+          "descripcion": "Sets a certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        }
+      }
+    },
+    "DescargaCertificado": {
+      "descripcion": "Datos para descargar un certificado.",
+      "propiedades": {
+        "Contrasenna": {
+          "descripcion": "Contraseña de la cuenta en E-Cert. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "ContrasennaPfx": {
+          "descripcion": "Contraseña con la que E-Cert protege el PFX descargado. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Usuario": {
+          "descripcion": "Usuario que viene en el correo de E-cert de descarga.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "DescargaDeRespaldo": {
+      "descripcion": "La URL firmada del archivo y hasta cuándo sirve.",
+      "propiedades": {
+        "url": {
+          "descripcion": "URL del archivo .zip, firmada y válida por 15 minutos. Pídala con un GET **sin** el header `Authorization` ni ningún otro de esta API: lleva su propia firma. El archivo baja con el nombre `mipyme-backup-<RUT>.zip`.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "vence": {
+          "descripcion": "Hasta cuándo sirve `url`, `yyyy-MM-ddTHH:mm:ss` con el desfase horario (`-03:00`).",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "DetalleDeCaf": {
+      "descripcion": "El detalle de un CAF. Sus límites reales y su fecha, y sus folios por estado solo de la parte del CAF que cae en el rango consultado.",
+      "propiedades": {
+        "Anulados": {
+          "descripcion": "Folios del CAF dentro del rango consultado que están anulados en el SII.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "CafFinal": {
+          "descripcion": "Último folio del CAF, incluido. Es el límite real del CAF aunque el rango consultado termine antes: es el valor de cafFinal para anular.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "CafInicial": {
+          "descripcion": "Primer folio del CAF. Es el límite real del CAF aunque el rango consultado empiece después: es el valor de cafInicial para anular.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Disponibles": {
+          "descripcion": "Folios disponibles del CAF dentro del rango consultado: el SII todavía no los recibió ni los anuló. Pueden incluir folios ya usados en documentos que aún no se enviaron al SII. No reemplazan al foliado propio para decidir qué folios emitir ni qué folios anular.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "DisponiblesSinVerificar": {
+          "descripcion": "En boletas (tipos 39 y 41), `true` si el CAF se autorizó antes de que las boletas se enviaran al SII una por una. Cuando es `true`, los `Disponibles` de ese CAF pueden incluir folios ya usados y no deben tomarse de esta respuesta para anular: qué folios de ese CAF anular lo dice el foliado propio. `false` en cualquier otro caso.",
+          "requerido": true,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "Fecha": {
+          "descripcion": "Fecha de autorización del CAF en el SII, en formato yyyy-MM-dd.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Rangos": {
+          "descripcion": "Los tramos de folios del CAF dentro del rango consultado, por estado.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "RangosPorEstado",
+            "t": "ref"
+          }
+        },
+        "Utilizados": {
+          "descripcion": "Folios del CAF dentro del rango consultado que el SII ya recibió en un documento.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "Documento": {
+      "descripcion": "Información de los documento permitidos/denegados en el SII.",
+      "propiedades": {
+        "Codigo": {
+          "descripcion": "Codigo del tipo de documento.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "FechaDenegado": {
+          "descripcion": "Denegado desde.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "FechaPermitido": {
+          "descripcion": "Permitido desde.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Nombre": {
+          "descripcion": "Nombre del documento.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "Empresa": {
+      "descripcion": "Datos de la empresa.",
+      "propiedades": {
+        "Area": {
+          "descripcion": "Area, departamento o giro.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Ciudad": {
+          "descripcion": "Ciudad.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Comuna": {
+          "descripcion": "Comuna.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Nombre": {
+          "descripcion": "Nombre de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Region": {
+          "descripcion": "Región, con el nombre exacto de la lista de la API: la comparación es literal y casi todos los nombres terminan en un espacio (p. ej. «METROPOLITANA DE SANTIAGO »).",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Rut": {
+          "descripcion": "Cedula de identidad (RUT).",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "EmpresaInfo": {
+      "descripcion": "Informacion de una empresa.",
+      "propiedades": {
+        "Actecos": {
+          "descripcion": "Activiades economicas.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Acteco",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion (Leida desde el SII)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionRegional": {
+          "descripcion": "Direccion regional (Leida desde el SII)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DocumentosHomo": {
+          "descripcion": "Documentos registrados en el SII (Homologación).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Documento",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "DocumentosProd": {
+          "descripcion": "Documentos registrados en el SII (Producíón).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Documento",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "FechaResolucion": {
+          "descripcion": "Fecha de resolución (Producción).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "FechaResolucionHomo": {
+          "descripcion": "Fecha de resolución (Certificación/Homologación).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "FormaActuacionRepresentantes": {
+          "descripcion": "Forma de actuación de los representantes legales (ej. \"Cualquiera\"), según el SII. Solo con representantes=true; si no, null.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Giro": {
+          "descripcion": "Giro comercial (Leida desde el SII)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "NumeroResolucion": {
+          "descripcion": "Número de resolución (Producción).",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "NumeroResolucionHomo": {
+          "descripcion": "Número de resolución (Certificación/Homologación).",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "RUT": {
+          "descripcion": "RUT de la empresa consultada, normalizado por la API.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "RazonSocial": {
+          "descripcion": "Razon social (Leida desde el SII)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "RepresentantesLegales": {
+          "descripcion": "Representantes legales vigentes registrados en el SII. Solo con representantes=true; si no, null. Si Mi SII no responde, lista vacía.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "RepresentanteLegal",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Sucursales": {
+          "descripcion": "Sucursales registradas en el SII.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Sucursal",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        }
+      }
+    },
+    "ErrorFramework": {
+      "descripcion": "Error de ASP.NET Web API: verbo incorrecto, media type no soportado, parámetro de query obligatorio ausente (404), parámetro que no convierte (400), request sin credenciales (401) o excepción no controlada. Una URL que no corresponde a ninguna operación en general no llega a la API y no responde con este objeto, sino con una página HTML del servidor web (inferido del código, no verificado contra el servidor desplegado).",
+      "propiedades": {
+        "ExceptionMessage": {
+          "descripcion": null,
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ExceptionType": {
+          "descripcion": null,
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Message": {
+          "descripcion": null,
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "MessageDetail": {
+          "descripcion": null,
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "StackTrace": {
+          "descripcion": null,
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "Estadisticas": {
+      "descripcion": "Estadisticas de las certificaciones.",
+      "propiedades": {
+        "PorEstado": {
+          "descripcion": "Certificaciones en cada estado.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "claves": [
+              "Creada",
+              "EnProgreso",
+              "Completada",
+              "Error"
+            ],
+            "de": {
+              "t": "entero"
+            },
+            "t": "mapa"
+          }
+        },
+        "PorEtapa": {
+          "descripcion": "Certificaciones en cada etapa.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "claves": [
+              "VerificacionSII",
+              "IngresoDatos",
+              "ConfiguracionSII",
+              "DeclaracionFinal",
+              "Completada"
+            ],
+            "de": {
+              "t": "entero"
+            },
+            "t": "mapa"
+          }
+        },
+        "PorPasoEnSII": {
+          "descripcion": "Certificaciones en cada paso.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "claves": [
+              "Ninguno",
+              "Postulacion",
+              "Prueba",
+              "Simulacion",
+              "Intercambio",
+              "MuestrasImpresas"
+            ],
+            "de": {
+              "t": "entero"
+            },
+            "t": "mapa"
+          }
+        },
+        "Total": {
+          "descripcion": "Total de certificaciones.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "ListaDeRespaldos": {
+      "descripcion": "Los respaldos de una empresa, el más nuevo primero.",
+      "propiedades": {
+        "respaldos": {
+          "descripcion": "Los respaldos, el más nuevo primero; vacía si no hay ninguno que mostrar.",
+          "requerido": true,
+          "tipo": {
+            "de": {
+              "nombre": "Respaldo",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        }
+      }
+    },
+    "NuevaSesionDePortabilidad": {
+      "descripcion": "Los datos para crear una sesión del widget de portabilidad. Las claves van en snake_case.",
+      "propiedades": {
+        "email": {
+          "descripcion": "Correo de notificaciones del usuario final. Opcional.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "escenario": {
+          "descripcion": "Solo con `prueba` en `true`: el guion que recorre la sesión de prueba. Con `escenario`, el guion de la empresa empieza de cero; sin él, sigue donde iba (`camino_feliz` si es la primera). Si no quiere elegir uno, omítalo o mande `null`.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto",
+            "valores": [
+              "camino_feliz",
+              "certificado_no_administrador",
+              "conflicto",
+              "respaldo_en_curso",
+              "resolucion_emitida"
+            ]
+          }
+        },
+        "prueba": {
+          "descripcion": "true para una sesión de prueba. Por omisión, false.",
+          "requerido": false,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "referencia_externa": {
+          "descripcion": "Su identificador del usuario o del trámite, de hasta 100 caracteres. Opcional.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa, con o sin puntos y con guion. Es el único RUT que la sesión puede leer.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "url_retorno": {
+          "descripcion": "URL https a la que vuelve el usuario al terminar. Opcional.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "PendienteDeUltimoFolio": {
+      "descripcion": "Una generacion de detalle del RCV que el SII tiene en curso para la empresa.",
+      "propiedades": {
+        "Id": {
+          "descripcion": "Identificador opaco de la solicitud en el SII.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Periodo": {
+          "descripcion": "Periodo (yyyy-MM) que esa solicitud cubre.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "Producto": {
+      "descripcion": "Datos del producto.",
+      "propiedades": {
+        "Nombre": {
+          "descripcion": "Nombre del producto.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Precio": {
+          "descripcion": "Precio del producto.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "RangoFolio": {
+      "descripcion": "Un tramo de folios, con los dos extremos incluidos.",
+      "propiedades": {
+        "FolioFinal": {
+          "descripcion": "Último folio del tramo, incluido.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FolioInicial": {
+          "descripcion": "Primer folio del tramo.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "RangoFolioAnulado": {
+      "descripcion": "Un rango de folios anulados.",
+      "propiedades": {
+        "Cantidad": {
+          "descripcion": "Cantidad de folios del rango, con los dos extremos incluidos: FolioFinal - FolioInicial + 1 (de 1667 a 2166 son 500; de 900 a 950, 51). Es de solo lectura: la calcula la API.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FolioFinal": {
+          "descripcion": "Ultimo folio anulado del rango, incluido.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FolioInicial": {
+          "descripcion": "Primer folio anulado del rango.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "RangosPorEstado": {
+      "descripcion": "Los tramos de folios de un CAF, separados por estado. Cada lista viene ordenada de menor a mayor y vacía cuando no hay folios en ese estado; nunca es nula.",
+      "propiedades": {
+        "Anulados": {
+          "descripcion": "Tramos de folios anulados en el SII.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "RangoFolio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Disponibles": {
+          "descripcion": "Tramos de folios que el SII todavía no recibió ni anuló. Pueden incluir folios ya usados en documentos que aún no se enviaron al SII. No reemplazan al foliado propio para decidir qué folios emitir ni qué folios anular.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "RangoFolio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Utilizados": {
+          "descripcion": "Tramos de folios de documentos que el SII ya recibió.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "RangoFolio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        }
+      }
+    },
+    "RepresentanteLegal": {
+      "descripcion": "Representante legal de la empresa, según el SII (Mi SII, Datos tributarios, Estructura legal y societaria).",
+      "propiedades": {
+        "FechaInicio": {
+          "descripcion": "Fecha desde la cual es representante legal vigente (yyyy-MM-dd).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Nombre": {
+          "descripcion": "Nombre o razón social del representante.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Rut": {
+          "descripcion": "RUT del representante, con dígito verificador (ej. 22222222-2).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "Respaldo": {
+      "descripcion": "Un respaldo MiPyme: el bloque `respaldo` del aviso por webhook con su `id` adelante. Las claves vienen siempre en el orden de esta tabla y con `null` explícito; `codigo` aparece solo con `fallido`. Los ejemplos de la referencia muestran las claves ordenadas alfabéticamente: el orden real es el de esta tabla.",
+      "propiedades": {
+        "bytes": {
+          "descripcion": "Tamaño del archivo .zip en bytes.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "entero"
+          }
+        },
+        "catalogo": {
+          "descripcion": "Cómo salió el catálogo de productos del archivo: `normalizado` (agrupado) o `sin_normalizar` (tal como vino en los documentos). El archivo vale igual en los dos casos.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto",
+            "valores": [
+              "normalizado",
+              "sin_normalizar"
+            ]
+          }
+        },
+        "codigo": {
+          "descripcion": "Solo con `fallido` (y entonces siempre presente, aunque sea `null`): por qué falló, por ejemplo `SIN_ACCESO_MIPYME`. Es un código del respaldo, no un error de la API.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "completo_hasta": {
+          "descripcion": "Fecha (`yyyy-MM-dd`) hasta la que el respaldo trae los documentos de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "disponible_hasta": {
+          "descripcion": "El último día (`yyyy-MM-dd`, hora de Chile) en que el archivo se puede descargar: ese día entero, hasta las 23:59:59. Desde las 00:00 del día siguiente el respaldo está `vencido`. Con `listo`, siempre una fecha; con `vencido`, la fecha si llegó a estar listo, y `null` si venció sin haber estado listo (no hubo archivo); con `en_proceso` y `fallido`, `null`.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "documentos": {
+          "descripcion": "Cuántos documentos tiene el archivo; `null` mientras no se sepa.",
+          "requerido": true,
+          "tipo": {
+            "propiedades": {
+              "emitidos": {
+                "descripcion": "Documentos emitidos en el archivo.",
+                "requerido": true,
+                "tipo": {
+                  "anulable": true,
+                  "t": "entero"
+                }
+              },
+              "faltantes": {
+                "descripcion": "Documentos que el portal del SII listó pero no se pudieron bajar o leer; van detallados en `faltantes.json`, dentro del archivo.",
+                "requerido": true,
+                "tipo": {
+                  "anulable": true,
+                  "t": "entero"
+                }
+              },
+              "recibidos": {
+                "descripcion": "Documentos recibidos en el archivo.",
+                "requerido": true,
+                "tipo": {
+                  "anulable": true,
+                  "t": "entero"
+                }
+              }
+            },
+            "t": "objeto"
+          }
+        },
+        "estado": {
+          "descripcion": "`en_proceso`: el archivo se está armando. `listo`: se puede descargar hasta `disponible_hasta`, inclusive. `fallido`: terminó con un error y no hay archivo (el motivo en `codigo`). `vencido`: pasó `disponible_hasta` y el archivo ya no se entrega.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto",
+            "valores": [
+              "en_proceso",
+              "listo",
+              "fallido",
+              "vencido"
+            ]
+          }
+        },
+        "id": {
+          "descripcion": "Identificador del respaldo, 32 caracteres hexadecimales en minúscula.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "url": {
+          "descripcion": "Con `listo`, la URL de la descarga en esta API (`.../v1/respaldos/{id}/descargar`), que se llama con su usuario y su APIKey. `null` en los demás estados, y también en un `listo` mientras la API no publique esa URL: descargue entonces con `respaldos_v1_descargar` y el `id`.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "RestultadoConsultaFolios": {
+      "descripcion": "Resultado de la consulta de uso folios.",
+      "propiedades": {
+        "Cafs": {
+          "descripcion": "Solo en el camino nuevo. Los CAF que el SII tiene autorizados para la empresa y el tipo, del más reciente al más antiguo, sin límite de 6 meses. Vacío con `SIN_CAF`; no viene con `EN_CURSO` ni con `CODE_ERROR_CERTIFICATE_PERM`. Se consulta en cada llamada: nunca se reutiliza un listado anterior.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "CafAutorizado",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "ConsultadoEn": {
+          "descripcion": "Solo con mesesVentana. Cuando se armo esta respuesta (ISO 8601, UTC).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Fuente": {
+          "descripcion": "Solo con mesesVentana. De donde salio el ultimo folio emitido: RCV (Registro de Compras y Ventas, boletas 39 y 41) o CONSEMITIDOS (consulta de documentos emitidos, los demas tipos). Ausente cuando no se consulto ninguna fuente (SIN_CAF, EN_CURSO).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "MesesRecorridos": {
+          "descripcion": "Solo con mesesVentana. Cuantos periodos se consultaron de verdad en esta llamada (los que ya estaban en memoria no cuentan).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "entero"
+          }
+        },
+        "MesesVentanaEfectiva": {
+          "descripcion": "Solo en el camino nuevo. Meses que se iban a recorrer: el menor entre `mesesVentana`, el máximo de la plataforma y los meses hasta el CAF más antiguo. Viene en toda respuesta del camino nuevo, en 0 cuando no se recorrió nada (`SIN_CAF`, `EN_CURSO`). Si no viene, la respuesta salió por el camino de siempre (sin `mesesVentana`, o el cliente no tiene habilitada la ventana extendida).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "entero"
+          }
+        },
+        "Pendiente": {
+          "descripcion": "Solo con mesesVentana y estado RCV_EN_PROCESO. La generacion del detalle que el SII tiene en curso; la proxima llamada la reutiliza.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "PendienteDeUltimoFolio",
+            "t": "ref"
+          }
+        },
+        "PeriodoUltimaEmision": {
+          "descripcion": "Solo con mesesVentana y estado OK. Periodo (yyyy-MM) de la ultima emision encontrada.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Reintentable": {
+          "descripcion": "Solo con mesesVentana. Si repetir la misma llamada puede dar mas (WINDOW_PARTIAL, RCV_EN_PROCESO, EN_CURSO, ERROR_FUENTE).",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "booleano"
+          }
+        },
+        "ReintentarEnSegundos": {
+          "descripcion": "Solo con mesesVentana y Reintentable true. En cuantos segundos conviene repetir.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "entero"
+          }
+        },
+        "UltimoAnulado": {
+          "descripcion": "Ultimo folio anulado. (Puede ser nulo si ocurre algun error)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "entero"
+          }
+        },
+        "UltimoAnuladoEstado": {
+          "descripcion": "Posibles estados: `OK`; `CODE_ERROR_ENTERPRISE_IS_MYPYME` (la empresa usa el sistema de facturación del SII y no es posible ver los folios anulados); `CODE_ERROR_CERTIFICATE_PERM` (el titular del certificado no tiene permisos para ver los documentos emitidos); `ERROR` (error no controlado). En el camino nuevo (con `mesesVentana`) se calcula igual que en el de siempre, salvo en `SIN_CAF`, `EN_CURSO`, `CODE_ERROR_ENTERPRISE_IS_MYPYME` y el `CODE_ERROR_CERTIFICATE_PERM` del listado de CAF (ver `UltimoEnviadoEstado`), donde no se consulta y viene nulo, igual que `UltimoAnulado`. También viene nulo, con los dos campos, cuando a la consulta no le quedó tiempo para los anulados: no se consultaron, que no es lo mismo que `ERROR`.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "UltimoEnviado": {
+          "descripcion": "Ultimo folio enviado. (Puede ser nulo si ocurre algun error)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "entero"
+          }
+        },
+        "UltimoEnviadoEstado": {
+          "descripcion": "Camino de siempre (sin `mesesVentana`): `OK`; `NO_FOLIO_IN_6_MONTHS` (no se encontraron\ndocumentos en los últimos 6 meses); `CODE_ERROR_CERTIFICATE_PERM` (el titular del certificado no\ntiene permisos para ver los documentos emitidos); `ERROR` (error no controlado).\n\nCamino nuevo (con `mesesVentana` y la ventana extendida habilitada), cada estado con su\n`Reintentable`. `UltimoEnviado` es nulo salvo en `OK`.\n\n- `OK`: `UltimoEnviado` trae el último folio emitido y `PeriodoUltimaEmision`, el mes.\n  Reintentable: no.\n- `NO_EMISSIONS_IN_WINDOW`: no hay emisiones en los meses recorridos; `Cafs` y\n  `UltimoFolioAutorizado` sí vienen. Reintentable: no. Si `VentanaCubreTodosLosCaf` es true, se\n  recorrió hasta el CAF más antiguo y pedir más meses no cambia nada. Si es false, la ventana se\n  cortó antes: cuando `MesesVentanaEfectiva` es menor que el `mesesVentana` pedido, la cortó el\n  máximo de la plataforma y pedir más tampoco cambia nada; cuando es igual, pudo cortarla el\n  parámetro o el máximo (por omisión los dos son 36), y solo un `mesesVentana` mayor dice si hay\n  más. También es false si el listado de CAF del SII no se pudo leer entero (una fila ilegible, o\n  más páginas que las que se recorren): entonces puede faltar un CAF en `Cafs` y en\n  `UltimoFolioAutorizado`, y repetir la consulta puede traerlo.\n- `SIN_CAF`: el SII no tiene CAF autorizados para la empresa y el tipo, o la empresa no tiene\n  habilitado ese tipo para timbraje electrónico. `Cafs` vacío, sin `Fuente` ni anulados.\n  Reintentable: no.\n- `WINDOW_PARTIAL`: se acabó el tiempo de la consulta antes de recorrer todos los meses.\n  Reintentable: sí, en 5 segundos (`ReintentarEnSegundos`); los meses ya resueltos no se vuelven a\n  consultar, así que cada reintento avanza.\n- `RCV_EN_PROCESO`: el SII sigue generando el detalle del Registro de Compras y Ventas (boletas);\n  `Pendiente` dice cuál. Reintentable: sí, en 10 segundos; la llamada siguiente reutiliza esa\n  misma generación.\n- `EN_CURSO`: otra consulta igual (mismo RUT, tipo y ambiente; las boletas 39 y 41 cuentan como\n  el mismo tipo, porque se leen del mismo detalle del RCV) está en curso; no se consultó al SII y\n  no vienen `Cafs`, `Fuente` ni anulados. Reintentable: sí, en 5 segundos.\n- `ERROR_FUENTE`: la fuente de emisiones no pudo responder; `Cafs`, `UltimoFolioAutorizado` y\n  anulados sí vienen. Reintentable: sí, en 30 segundos.\n- `CODE_ERROR_CERTIFICATE_PERM`: el titular del certificado no es usuario autorizado de la empresa\n  en la fuente. `Cafs` y `UltimoFolioAutorizado` no vienen; `MesesVentanaEfectiva` y\n  `VentanaCubreTodosLosCaf` sí. Si el SII ya no deja ver el listado de CAF de la empresa, la\n  consulta termina ahí: tampoco vienen `Fuente` ni anulados, `MesesVentanaEfectiva` y\n  `MesesRecorridos` vienen en 0 y `VentanaCubreTodosLosCaf` nulo. Reintentable: no.\n- `CODE_ERROR_ENTERPRISE_IS_MYPYME`: la empresa factura con el sistema de facturación del SII y\n  el SII no muestra su listado de CAF; es el mismo valor que `UltimoAnuladoEstado` da en ese\n  caso. No vienen `Cafs`, `UltimoFolioAutorizado`, `Fuente` ni anulados; `MesesVentanaEfectiva`\n  y `MesesRecorridos` vienen en 0. Reintentable: no.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "UltimoFolioAutorizado": {
+          "descripcion": "Solo con mesesVentana. El FolioFinal mas alto de Cafs. Informativo: NO usarlo como ultimoFolio de descargar, porque con ese valor la reobtencion nunca encuentra un CAF que devolver y siempre se timbra uno nuevo. Para recuperar un CAF perdido, usar reobtener o descargar con ultimoFolio = FolioInicial - 1 de ese CAF.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "entero"
+          }
+        },
+        "VentanaCubreTodosLosCaf": {
+          "descripcion": "Solo en el camino nuevo; nulo en `SIN_CAF` y `EN_CURSO`. true si se recorrió hasta el mes del CAF más antiguo. false si el máximo de la plataforma o el propio `mesesVentana` cortaron la búsqueda antes (repetir con más meses puede dar más, hasta el máximo), si alguna fecha de autorización no se pudo leer, o si el listado de CAF del SII no se pudo leer entero (una fila ilegible, o más páginas que las que se recorren): en esos dos últimos casos puede faltar un CAF en `Cafs` y en `UltimoFolioAutorizado`.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "booleano"
+          }
+        }
+      }
+    },
+    "RestultadoFoliosAnulados": {
+      "descripcion": "Resultado de la consulta de rangos de folios anulados. El nombre del esquema conserva la grafía histórica («Restultado»), igual que RestultadoConsultaFolios y AnulacionMasivaRestultadoAnular.",
+      "propiedades": {
+        "Estado": {
+          "descripcion": "Posibles estados: `OK`; `CODE_ERROR_ENTERPRISE_IS_MYPYME` (la empresa usa el sistema de facturación del SII y no es posible ver sus folios anulados); `CODE_ERROR_CERTIFICATE_PERM` (el titular del certificado no tiene permisos para ver los documentos emitidos). Una falla no controlada no llega en este campo: sale como HTTP 500 con el código `UKN`. La respuesta viaja con HTTP 200 aunque este campo traiga un `CODE_ERROR_*`, igual que en la consulta de uso de folios: un 200 no significa éxito; revise `Estado`.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Rangos": {
+          "descripcion": "Rangos de folios anulados, uno por fila de la tabla del SII y en el orden en que el SII los envía. Lista vacía cuando la empresa no registra folios anulados para el documento, y también cuando `Estado` trae un error. Nunca viene nula.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "RangoFolioAnulado",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Rut": {
+          "descripcion": "RUT de la empresa consultada, normalizado con guion y digito verificador.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "TipoDocumento": {
+          "descripcion": "Tipo del documento DTE consultado.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "ResultadoCafVencidos": {
+      "descripcion": "Resultado de la revisión de CAF vencidos: los CAF vencidos según la Res. Ex. SII N° 58/2017 que todavía tienen folios disponibles, que deben anularse.",
+      "propiedades": {
+        "Ambiente": {
+          "descripcion": "Ambiente consultado en el SII: 0 homologación (certificación), 1 producción.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Completo": {
+          "descripcion": "De la cadena entera de llamadas encadenadas con `continuar`, no solo de esta respuesta: `true` solo en la última respuesta (la que trae `Continuar` nulo) y solo si ninguna respuesta de la cadena trajo `SinRevisar`. `false` mientras haya que seguir con `Continuar`, o si algo quedó sin revisar.",
+          "requerido": true,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "Continuar": {
+          "descripcion": "El valor a enviar tal cual en el parámetro `continuar` de la llamada siguiente para seguir la revisión donde quedó. Es opaco: el cliente no lo interpreta ni lo arma. Nulo cuando la revisión terminó, con `Completo` en `true` o, si algo quedó en `SinRevisar`, en `false`.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Fecha": {
+          "descripcion": "Fecha de Chile con la que se decidió qué CAF están vencidos, en formato yyyy-MM-dd.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "PorAnular": {
+          "descripcion": "Los CAF vencidos que tienen folios disponibles, que deben anularse. Vacía si no hay ninguno; nunca es nula.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "CafVencidoPorAnular",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Resumen": {
+          "descripcion": "Los totales de esta respuesta. Cuentan solo lo revisado en esta llamada: si la revisión sigue con `Continuar`, el cliente suma los de cada llamada.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "nombre": "ResumenCafVencidos",
+            "t": "ref"
+          }
+        },
+        "Rut": {
+          "descripcion": "RUT de la empresa consultada, normalizado con guion y dígito verificador.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "SinRevisar": {
+          "descripcion": "Lo que no se pudo revisar en esta llamada, con el motivo. Vacía si se revisó todo; nunca es nula.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "CafSinRevisar",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        }
+      }
+    },
+    "ResultadoDetalleFolios": {
+      "descripcion": "Resultado del detalle de folios: los tramos disponibles, utilizados y anulados de cada CAF que toca el rango consultado.",
+      "propiedades": {
+        "Cafs": {
+          "descripcion": "Los CAF que tocan el rango consultado, ordenados por su primer folio. Los conteos y los tramos de cada uno cubren solo la parte del CAF que cae en el rango.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "DetalleDeCaf",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "FolioFinal": {
+          "descripcion": "Último folio del rango consultado, incluido. Si no se pidió rango, el último folio del último CAF del tipo.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FolioInicial": {
+          "descripcion": "Primer folio del rango consultado. Si no se pidió rango, el primer folio del primer CAF del tipo.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FoliosFueraDeCaf": {
+          "descripcion": "Los tramos del rango consultado que no pertenecen a ningún CAF de la empresa para el tipo. Esos folios no se informan en ningún estado y no se pueden anular. Vacía si no se pidió rango.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "RangoFolio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Rut": {
+          "descripcion": "RUT de la empresa consultada, normalizado con guion y dígito verificador.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "TipoDocumento": {
+          "descripcion": "Tipo del documento DTE consultado.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Totales": {
+          "descripcion": "La suma de los conteos de todos los CAF de Cafs.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "ConteoDeFolios",
+            "t": "ref"
+          }
+        }
+      }
+    },
+    "ResultadoEstadoFolios": {
+      "descripcion": "Estado de un rango de folios según el SII: cuántos el SII todavía no recibió ni anuló, cuántos ya no permite anular y cuántos se anularon. `Cantidad` = `Disponibles` + `Utilizados` + `Anulados`, siempre.",
+      "propiedades": {
+        "Anulados": {
+          "descripcion": "Folios del rango anulados en el SII.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Cantidad": {
+          "descripcion": "Folios del rango: `FolioFinal` - `FolioInicial` + 1.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Disponibles": {
+          "descripcion": "Folios del rango que el SII todavía no recibió ni anuló: puede incluir folios que usted ya usó en documentos que aún no envió al SII. No use este número para decidir qué folios emitir: use su propio foliado.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FolioFinal": {
+          "descripcion": "Último folio del rango consultado, incluido.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FolioInicial": {
+          "descripcion": "Primer folio del rango consultado.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Rut": {
+          "descripcion": "RUT de la empresa consultada, normalizado con guion y dígito verificador.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "TipoDocumento": {
+          "descripcion": "Tipo del documento DTE consultado.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "Utilizados": {
+          "descripcion": "Folios del rango que el SII ya no permite anular: en la práctica, los de documentos que el SII recibió. No viene del SII: se calcula como `Cantidad` - `Disponibles` - `Anulados`. El conteo de recibidos del SII no se usa porque no es confiable.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "ResumenCafVencidos": {
+      "descripcion": "Los totales de una respuesta de CAF vencidos.",
+      "propiedades": {
+        "CafPorAnular": {
+          "descripcion": "Cantidad de CAF vencidos con folios disponibles: las entradas de `PorAnular`.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "CafVencidosRevisados": {
+          "descripcion": "Cantidad de CAF vencidos revisados en esta llamada, tengan o no folios disponibles.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "FoliosPorAnular": {
+          "descripcion": "Suma de los folios disponibles de todos los CAF de `PorAnular`.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "Servicio": {
+      "descripcion": "Datos del servicio.",
+      "propiedades": {
+        "Nombre": {
+          "descripcion": "Nombre del servicio.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Precio": {
+          "descripcion": "Precio del servicio.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
+    "SesionDePortabilidad": {
+      "descripcion": "Una sesión del widget de portabilidad, recién creada. Las claves vienen siempre en el orden de esta tabla. Los ejemplos de la referencia muestran las claves ordenadas alfabéticamente: el orden real es el de esta tabla.",
+      "propiedades": {
+        "client_secret": {
+          "descripcion": "El secreto de la sesión: `ws_`, el `id` de la sesión, `_` y 43 caracteres (`ws_<id>_<43 caracteres>`). Una sesión de prueba (`prueba` en `true`) lo lleva con el prefijo `wst_` en vez de `ws_`: el prefijo dice el modo a simple vista. Ni el prefijo ni el `id` son secretos; lo que autoriza es el texto entero. Se entrega **una sola vez**, en esta respuesta: la API guarda solo un resumen y no puede volver a mostrarlo. Páselo al widget en el navegador y no lo guarde ni lo registre en su servidor; si lo pierde, cree otra sesión.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "escenario": {
+          "descripcion": "El escenario que recorre la sesión de prueba: el que mandó en `escenario`, o, si no mandó ninguno, el que la empresa ya venía recorriendo en sus sesiones de prueba (`camino_feliz` si es la primera). `null` en una sesión real. Agregado en la 1.15.0, al final: las claves anteriores no se movieron.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "t": "texto",
+            "valores": [
+              "camino_feliz",
+              "certificado_no_administrador",
+              "conflicto",
+              "respaldo_en_curso",
+              "resolucion_emitida"
+            ]
+          }
+        },
+        "expira": {
+          "descripcion": "Cuándo vence la sesión, 60 minutos después de crearla: `yyyy-MM-ddTHH:mm:ss` con el desfase horario de Chile, `-03:00` o `-04:00` según la época del año. Desde ese instante el `client_secret` ya no sirve.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "id": {
+          "descripcion": "Identificador público de la sesión: 32 caracteres hexadecimales en minúscula. No es secreto y no autoriza nada por sí solo.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "prueba": {
+          "descripcion": "El valor de `prueba` del pedido.",
+          "requerido": true,
+          "tipo": {
+            "t": "booleano"
+          }
+        }
+      }
+    },
+    "SolicitudCertificado": {
+      "descripcion": "Solicitud de certificado.",
+      "propiedades": {
+        "Empresa": {
+          "descripcion": "Datos de la empresa.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Empresa",
+            "t": "ref"
+          }
+        },
+        "Subscriptor": {
+          "descripcion": "Datos del representante legal.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Subscriptor",
+            "t": "ref"
+          }
+        }
+      }
+    },
+    "Subscriptor": {
+      "descripcion": "Datos del subscriptor",
+      "propiedades": {
+        "ApeMaterno": {
+          "descripcion": "Apellido materno.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "ApePaterno": {
+          "descripcion": "Apellido paterno.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Ciudad": {
+          "descripcion": "Ciudad.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Comuna": {
+          "descripcion": "Comuna.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "CopiaCedula": {
+          "descripcion": "Fotocopia de la cédula de identidad, en PDF codificado en base64, de hasta 2 MB.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Correo": {
+          "descripcion": "Correo electrónico.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Nombre": {
+          "descripcion": "Nombre del titular.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Region": {
+          "descripcion": "Región, con el nombre exacto de la lista de la API: la comparación es literal y casi todos los nombres terminan en un espacio (p. ej. «METROPOLITANA DE SANTIAGO »).",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Rut": {
+          "descripcion": "Cedula de identidad (RUT).",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Serie": {
+          "descripcion": "Número de serie de la cédula de identidad o número de documento.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Telefono": {
+          "descripcion": "Telefono.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      }
+    },
+    "Sucursal": {
+      "descripcion": "Información de la sucursal.",
+      "propiedades": {
+        "Codigo": {
+          "descripcion": "Codigo de la sucursal.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Dirección.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "TipoDireccion": {
+          "descripcion": "Tipo de dirección.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      }
+    }
+  },
+  "formato": 1,
+  "operaciones": [
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {
+        "consultarSii": "X-Consultar-Sii"
+      },
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente",
+        "mensaje"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento",
+        "folioInicial",
+        "folioFinal"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_anulacion_masiva_anular",
+      "idempotente": false,
+      "irreversible": true,
+      "metodo": "POST",
+      "nombre": "anulacion_masiva.anular",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Es **irreversible** en los dos ambientes: con `ambiente=0` anula en el SII de certificación. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 no da error y corre en homologación. En caf_v1_reobtener, ese mismo número corre en producción: use 0 o 1 en las dos.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "consultarSii": {
+          "descripcion": "Con `forzar` (sin distinguir mayúsculas) la API no contesta de memoria un rechazo del SII: le vuelve a preguntar, y lo que conteste reemplaza lo recordado. Se atiende uno por minuto para la misma combinación de usuario de la API, ambiente, RUT, tipo de documento y operación (`descargar` y la anulación masiva cuentan por separado); el siguiente dentro del minuto usa la memoria. Solo tiene efecto con la memoria de rechazos activa para el cliente (ver `X-Respuesta-De-Memoria`).",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "folioFinal": {
+          "descripcion": "Folio final del CAF",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "folioInicial": {
+          "descripcion": "Folio inicial del CAF",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "mensaje": {
+          "descripcion": "Mensaje de annulacion. (por defecto: ANTIGUOS)",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "FUNCION_NO_VERIFICABLE",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "SII_CALL_ERROR",
+          "SII_ERROR_CXN",
+          "UKN"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "CONTRIBUYENTE_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII"
+        ]
+      },
+      "respuesta": {
+        "nombre": "AnulacionMasivaRestultadoAnular",
+        "t": "ref"
+      },
+      "resumen": "Anular folios emitidos de forma masiva para un CAF.",
+      "ruta": "/v1/caf/{rut}/anulacion-masiva/{tipoDocumento}/anular/{folioInicial}/{folioFinal}"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_anulacion_masiva_listar",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "anulacion_masiva.listar",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 no da error y corre en homologación. En caf_v1_reobtener, ese mismo número corre en producción: use 0 o 1 en las dos.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "SII_CALL_ERROR",
+          "UKN"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "CONTRIBUYENTE_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII"
+        ]
+      },
+      "respuesta": {
+        "nombre": "ConsultaMasivaRestultadoListar",
+        "t": "ref"
+      },
+      "resumen": "Consultar el listado de folios emitidos para anulación masiva.",
+      "ruta": "/v1/caf/{rut}/anulacion-masiva/{tipoDocumento}/listar"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_anulados",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "anulados",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 no da error y corre en homologación.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "UKN"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII"
+        ]
+      },
+      "respuesta": {
+        "nombre": "RestultadoFoliosAnulados",
+        "t": "ref"
+      },
+      "resumen": "Consultar los rangos de folios anulados para el tipo de documento.",
+      "ruta": "/v1/caf/{rut}/anulados/{tipoDocumento}"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente",
+        "cafFinal",
+        "cafInicial"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento",
+        "inicio",
+        "fin"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_anular",
+      "idempotente": true,
+      "irreversible": true,
+      "metodo": "POST",
+      "nombre": "anular",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 tampoco da error y también corre en producción.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "cafFinal": {
+          "descripcion": "Opcional; se envía junto con `cafInicial`. Folio final del CAF que contiene el rango a anular: el `FolioFinal` de ese CAF en caf_v1_listar. Las mismas reglas que `cafInicial`.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "cafInicial": {
+          "descripcion": "Opcional; se envía junto con `cafFinal`. Folio inicial del CAF que contiene el rango a anular: el `FolioInicial` de ese CAF en caf_v1_listar. Si no se envía ninguno de los dos, el CAF que se le declara al SII es el mismo rango a anular (`inicio` a `fin`), como siempre. Si se envía uno solo, si viene repetido, si no es un entero mayor o igual a 1 (`abc`, vacío, `1.5`, `0`) o si el rango a anular no cabe en el CAF, responde `PARAMETRO_FUERA_DE_RANGO` sin tocar el certificado ni el SII.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "fin": {
+          "descripcion": "Último folio a anular, incluido. Con `cafInicial` y `cafFinal`, no puede ser mayor que `cafFinal`.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "inicio": {
+          "descripcion": "Primer folio a anular. Con `cafInicial` y `cafFinal`, no puede ser menor que `cafInicial` ni mayor que `fin`.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "429",
+          "AUTH_ERROR",
+          "FUNCION_NO_VERIFICABLE",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "RESP_INVALID",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "UKN",
+          "UNK_ERROR"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "PARAMETRO_FUERA_DE_RANGO",
+          "RANGE_INVALID",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII"
+        ]
+      },
+      "respuesta": {
+        "t": "booleano"
+      },
+      "resumen": "Anular un rango de folios en el SII.",
+      "ruta": "/v1/caf/{rut}/anular/{tipoDocumento}/{inicio}/{fin}"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente",
+        "mesesVentana"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_consulta",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "consulta",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 no da error y corre en homologación.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "mesesVentana": {
+          "descripcion": "Meses hacia atrás a buscar la última emisión, de 1 a 60. Sin él, la consulta mira los últimos 6 meses como siempre. Con él, y si el cliente tiene habilitada la ventana extendida, la búsqueda se ancla en los CAF autorizados y la respuesta trae los campos adicionales; si no la tiene habilitada, se ignora y la respuesta no trae `MesesVentanaEfectiva`. Un valor fuera de 1 a 60 da `PARAMETRO_FUERA_DE_RANGO`, esté o no habilitada.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "UKN"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "PARAMETRO_FUERA_DE_RANGO",
+          "RCV_RECAPTCHA_REQUERIDO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SII_RESPUESTA_INESPERADA"
+        ]
+      },
+      "respuesta": {
+        "nombre": "RestultadoConsultaFolios",
+        "t": "ref"
+      },
+      "resumen": "Consultar el último folio emitido para el tipo de documento.",
+      "ruta": "/v1/caf/{rut}/consulta/{tipoDocumento}"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {
+        "consultarSii": "X-Consultar-Sii"
+      },
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente",
+        "descargarCafAntiguos",
+        "ultimoFolio"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento",
+        "cantidad"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_descargar",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "descargar",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 tampoco da error y también corre en producción.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "cantidad": {
+          "descripcion": "Cantidad de folios a descargar.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "consultarSii": {
+          "descripcion": "Con `forzar` (sin distinguir mayúsculas) la API no contesta de memoria un rechazo del SII: le vuelve a preguntar, y lo que conteste reemplaza lo recordado. Se atiende uno por minuto para la misma combinación de usuario de la API, ambiente, RUT, tipo de documento y operación (`descargar` y la anulación masiva cuentan por separado); el siguiente dentro del minuto usa la memoria. Solo tiene efecto con la memoria de rechazos activa para el cliente (ver `X-Respuesta-De-Memoria`). Nunca salta la entrega de un CAF ya timbrado (el replay de un OK).",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "descargarCafAntiguos": {
+          "descripcion": "Si se desea descargar CAF con más de 3 meses de antigüedad. Por omisión solo se devuelven CAF recientes.",
+          "requerido": false,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "ultimoFolio": {
+          "descripcion": "Último folio generado por el SII. (El sistema devolverá un CAF que comience mínimo en {ultimoFolio}+1)",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "429"
+        ],
+        "manual": [
+          "CAF_UNKNOWN",
+          "CNX_HTTP_ERROR_500",
+          "CNX_HTTP_ERROR_CLOSED",
+          "CNX_HTTP_ERROR_REMOTE",
+          "CNX_HTTP_ERROR_RETRY",
+          "CNX_HTTP_ERROR_SSLTLS",
+          "CNX_HTTP_ERROR_TIMEOUT",
+          "ERROR_GENERAL",
+          "FUNCION_NO_VERIFICABLE",
+          "RESP_HTTP_ERROR",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "UKN"
+        ],
+        "nunca": [
+          "AUT_COMP_ACTIVITIES_VERIFICATION",
+          "AUT_COMP_OR_REP_SITUATION",
+          "AUT_DOCTYPE_NOT_AUTHORIZED",
+          "CAF_DENIED_SII_EXCEED",
+          "CAF_DENIED_SII_NOTENOUGH",
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_REVOCADO",
+          "FUNCION_NO_CONTRATADA",
+          "SEC_CERT_NOT_AUTHORIZED",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII"
+        ]
+      },
+      "respuesta": {
+        "t": "texto"
+      },
+      "resumen": "Descargar un CAF desde el SII.",
+      "ruta": "/v1/caf/{rut}/descargar/{tipoDocumento}/{cantidad}"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento",
+        "folioInicial",
+        "folioFinal"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_detalle_folios",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "detalle_folios",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 no da error y corre en homologación. En caf_v1_reobtener, ese mismo número corre en producción: use 0 o 1.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "folioFinal": {
+          "descripcion": "Último folio del rango, incluido: un entero mayor o igual a 1, no menor que `folioInicial`. Un valor menor que 1, o menor que `folioInicial`, responde `PARAMETRO_FUERA_DE_RANGO` sin tocar el certificado ni el SII.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "folioInicial": {
+          "descripcion": "Primer folio del rango: un entero mayor o igual a 1, no mayor que `folioFinal`. Puede caer en cualquier CAF, entre dos CAF o fuera de todos. Un valor menor que 1, o mayor que `folioFinal`, responde `PARAMETRO_FUERA_DE_RANGO` sin tocar el certificado ni el SII.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE, con el código del SII: 33 factura, 34 factura exenta, 39 y 41 boletas, 56 nota de débito, 61 nota de crédito, entre otros. Todos se admiten, en los dos ambientes. En boletas el tope por consulta es de 50.000 folios: consulte CAF por CAF.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED"
+        ],
+        "nunca": [
+          "CAF_NO_ENCONTRADO",
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "PARAMETRO_FUERA_DE_RANGO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SII_RESPUESTA_INESPERADA"
+        ]
+      },
+      "respuesta": {
+        "nombre": "ResultadoDetalleFolios",
+        "t": "ref"
+      },
+      "resumen": "Consultar en el SII, CAF por CAF, los tramos de folios disponibles, utilizados y anulados de un rango.",
+      "ruta": "/v1/caf/{rut}/detalle-folios/{tipoDocumento}/{folioInicial}/{folioFinal}"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_detalle_folios_todos",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "detalle_folios.todos",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 no da error y corre en homologación. En caf_v1_reobtener, ese mismo número corre en producción: use 0 o 1.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE, con el código del SII: 33 factura, 34 factura exenta, 39 y 41 boletas, 56 nota de débito, 61 nota de crédito, entre otros. Todos se admiten, en los dos ambientes. En boletas el tope por consulta es de 50.000 folios: consulte CAF por CAF.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED"
+        ],
+        "nunca": [
+          "CAF_NO_ENCONTRADO",
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "PARAMETRO_FUERA_DE_RANGO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SII_RESPUESTA_INESPERADA"
+        ]
+      },
+      "respuesta": {
+        "nombre": "ResultadoDetalleFolios",
+        "t": "ref"
+      },
+      "resumen": "Consultar en el SII, CAF por CAF, los tramos de folios disponibles, utilizados y anulados de todos los CAF de un tipo.",
+      "ruta": "/v1/caf/{rut}/detalle-folios/{tipoDocumento}/todos"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento",
+        "folioInicial",
+        "folioFinal"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_estado_folios",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "estado_folios",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 no da error y corre en homologación. En caf_v1_reobtener, ese mismo número corre en producción: use 0 o 1 en las dos.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "folioFinal": {
+          "descripcion": "Último folio del rango, incluido: un entero mayor o igual a 1, no menor que `folioInicial`, y del mismo CAF de caf_v1_listar. Un valor menor que 1, o menor que `folioInicial`, responde `PARAMETRO_FUERA_DE_RANGO` sin tocar el certificado ni el SII.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "folioInicial": {
+          "descripcion": "Primer folio del rango: un entero mayor o igual a 1, no mayor que `folioFinal`. Tome el `FolioInicial` de un CAF de caf_v1_listar, o un folio dentro de ese CAF. Un valor menor que 1, o mayor que `folioFinal`, responde `PARAMETRO_FUERA_DE_RANGO` sin tocar el certificado ni el SII.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE, con el código del SII: 33 factura, 34 factura exenta, 39 y 41 boletas, 56 nota de débito, 61 nota de crédito, entre otros. 39 y 41 solo en certificación (`ambiente=0`).",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED"
+        ],
+        "nunca": [
+          "CAF_NO_ENCONTRADO",
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "CONTRIBUYENTE_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "NO_SOPORTADO_BOLETAS",
+          "PARAMETRO_FUERA_DE_RANGO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SII_RESPUESTA_INESPERADA"
+        ]
+      },
+      "respuesta": {
+        "nombre": "ResultadoEstadoFolios",
+        "t": "ref"
+      },
+      "resumen": "Consultar en el SII el estado de un rango de folios: disponibles, utilizados y anulados.",
+      "ruta": "/v1/caf/{rut}/estado-folios/{tipoDocumento}/{folioInicial}/{folioFinal}"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_listar",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "listar",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 no da error y corre en homologación. En caf_v1_reobtener, ese mismo número corre en producción: use 0 o 1 en las dos.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE, con el código del SII: 33 factura, 34 factura exenta, 39 y 41 boletas, 56 nota de débito, 61 nota de crédito, entre otros.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "CONTRIBUYENTE_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SII_RESPUESTA_INESPERADA"
+        ]
+      },
+      "respuesta": {
+        "nombre": "ConsultaMasivaRestultadoListar",
+        "t": "ref"
+      },
+      "resumen": "Listar los CAF que el SII tiene autorizados para la empresa y el tipo de documento, en el ambiente pedido.",
+      "ruta": "/v1/caf/{rut}/listar/{tipoDocumento}"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "ninguno",
+      "enCabecera": {},
+      "enCuerpo": [],
+      "enQuery": [],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_memoria",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "DELETE",
+      "nombre": "olvidar_memoria",
+      "parametros": {
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "ERROR_GENERAL"
+        ],
+        "nunca": []
+      },
+      "respuesta": {
+        "t": "entero"
+      },
+      "resumen": "Olvidar la memoria de rechazos del SII de una empresa. Solo para operaciones.",
+      "ruta": "/v1/caf/{rut}/memoria"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente",
+        "descargarCafAntiguos",
+        "folioInicial"
+      ],
+      "enRuta": [
+        "rut",
+        "tipoDocumento"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_reobtener",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "reobtener",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 tampoco da error y también corre en producción. En caf_v1_listar y caf_v1_estado_folios, en cambio, ese mismo número corre en homologación: use 0 o 1.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "descargarCafAntiguos": {
+          "descripcion": "Si se desea descargar CAF con más de 3 meses de antigüedad. Por omisión solo se devuelven CAF recientes. Sin `folioInicial`, la API recorre los CAF de la primera página del listado de reobtención del SII, del más nuevo al más antiguo: si ninguno tiene menos de 3 meses (por la fecha con que el SII lo lista), la respuesta es `UNKNOWN_ERROR_CAF` con «Error desconocido descargando el CAF.»: repita con `descargarCafAntiguos=true` o pida el CAF con `folioInicial`. Con `folioInicial` este parámetro no se usa.",
+          "requerido": false,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "folioInicial": {
+          "descripcion": "Opcional. Folio inicial del CAF a reobtener: un número entero mayor o igual a 1, el `FolioInicial` de un CAF de caf_v1_listar. Sin él se reobtiene el último CAF, como siempre. Con él se reobtiene el CAF que empieza en ese folio, sin el filtro de 3 meses de `descargarCafAntiguos`, que no se usa. El CAF se busca solo en la primera página del listado de reobtención del SII, que no es la fuente de caf_v1_listar: un CAF que caf_v1_listar muestra puede no estar en esa primera página (los más antiguos), y entonces la respuesta es `CAF_NO_ENCONTRADO` aunque el CAF exista. Hoy la API no tiene cómo reobtener ese CAF. Un valor que no es un entero mayor o igual a 1 (`abc`, vacío, `1.5`, `0`, uno mayor que 2147483647), o el parámetro repetido, responde `PARAMETRO_FUERA_DE_RANGO` sin tocar el certificado ni el SII. Pase el mismo `ambiente` explícito, 0 o 1, que usó en caf_v1_listar: con otro número las dos operaciones no corren en el mismo ambiente. Y a diferencia de caf_v1_listar, el certificado se valida en producción aunque pida `ambiente=0`.",
+          "requerido": false,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "tipoDocumento": {
+          "descripcion": "Tipo del documento DTE, con el código del SII: 33 factura, 34 factura exenta, 39 y 41 boletas, 56 nota de débito, 61 nota de crédito, entre otros.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "429",
+          "FUNCION_NO_VERIFICABLE",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "UNKNOWN_ERROR_CAF"
+        ],
+        "nunca": [
+          "CAF_NO_ENCONTRADO",
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "NO_CAF",
+          "PARAMETRO_FUERA_DE_RANGO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SOLICITUD_FOLIOS_MAYOR_AUTORIZADOS_SII"
+        ]
+      },
+      "respuesta": {
+        "t": "texto"
+      },
+      "resumen": "Reobtener un CAF ya timbrado desde el SII: el último o, con folioInicial, el que empieza en ese folio.",
+      "ruta": "/v1/caf/{rut}/reobtener/{tipoDocumento}"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente",
+        "continuar"
+      ],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "caf"
+      ],
+      "id": "caf_v1_vencidos",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "vencidos",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 no da error y corre en homologación. En caf_v1_reobtener, ese mismo número corre en producción: use 0 o 1.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "continuar": {
+          "descripcion": "El valor de `Continuar` de la respuesta anterior, tal cual, para seguir la revisión donde quedó. Sin él, o vacío, la revisión empieza desde el principio. Es opaco: no lo arme ni lo modifique. Solo se valida su forma: un valor que no tiene la forma de los que devuelve la API responde `PARAMETRO_FUERA_DE_RANGO`, antes de validar el certificado; uno armado a mano, o de otro RUT o ambiente, se acepta y puede saltear parte de la revisión. Envíe exactamente el que devolvió la respuesta anterior para el mismo RUT y ambiente.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "FUNCION_NO_CONTRATADA",
+          "PARAMETRO_FUERA_DE_RANGO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SII_RESPUESTA_INESPERADA"
+        ]
+      },
+      "respuesta": {
+        "nombre": "ResultadoCafVencidos",
+        "t": "ref"
+      },
+      "resumen": "Revisar en el SII qué CAF vencidos de la empresa todavía tienen folios disponibles, que hay que anular.",
+      "ruta": "/v1/caf/{rut}/vencidos"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Certificado",
+        "Direccion",
+        "DireccionRegional",
+        "Giro",
+        "Productos",
+        "RazonSocial",
+        "Referencia",
+        "Servicios",
+        "Sets"
+      ],
+      "enQuery": [],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v1"
+      ],
+      "id": "certificaciones_v1_actualizar",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "actualizar",
+      "parametros": {
+        "Certificado": {
+          "descripcion": "Actualizar los datos del certificado. (v2+)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Certificado",
+            "t": "ref"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionRegional": {
+          "descripcion": "Direccion regional",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Giro": {
+          "descripcion": "Giro comercial",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Productos": {
+          "descripcion": "Listado de productos. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Producto",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "RazonSocial": {
+          "descripcion": "Razon social",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Referencia": {
+          "descripcion": "Referencia",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Servicios": {
+          "descripcion": "Listado de servicios. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Servicio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Sets": {
+          "descripcion": "Sets a certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SET_AMBAS_BOLETAS_JUNTAS",
+          "SET_BASICO_REQUERIDO_SII",
+          "SET_CERTIFICADO",
+          "SET_DTE_BOLETA_JUNTOS",
+          "SET_REQUERIDO",
+          "SII_RESPUESTA_INESPERADA",
+          "VALOR_REQUERIDO"
+        ]
+      },
+      "respuesta": {
+        "t": "booleano"
+      },
+      "resumen": "Actualizar los datos de una certificación.",
+      "ruta": "/v1/certificaciones/{rut}/actualizar"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "ambiente",
+        "correoContactoEmpresa",
+        "correoContactoSii"
+      ],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v1"
+      ],
+      "id": "certificaciones_v1_actualizar_casillas_intercambio",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "actualizar_casillas_intercambio",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. Si se omite, opera en **producción**: páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 tampoco da error y también corre en producción.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "correoContactoEmpresa": {
+          "descripcion": "Correo de contacto entre empresas. Obligatorio: si falta en la query string, la API responde 404 (no 400), antes de validar la credencial.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "correoContactoSii": {
+          "descripcion": "Correo de contacto con el SII. Obligatorio: si falta en la query string, la API responde 404 (no 400), antes de validar la credencial.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_ACTUALIZANDO_CASILLAS",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "SII_ERROR_CXN"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REQUIRED",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "ERROR_MODALIDAD_CLIENTE",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII"
+        ]
+      },
+      "respuesta": {
+        "t": "booleano"
+      },
+      "resumen": "Actualiza casillas de intercambio en el SII para la empresa en el ambiente de producción.",
+      "ruta": "/v1/certificaciones/{rut}/actualizar-casillas-intercambio"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "ninguno",
+      "enCabecera": {},
+      "enCuerpo": [],
+      "enQuery": [
+        "Estado",
+        "Estapa",
+        "Fecha",
+        "PasoEnSII",
+        "RUT"
+      ],
+      "enRuta": [
+        "pagina",
+        "cantidadPorPagina"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v1"
+      ],
+      "id": "certificaciones_v1_buscar",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "GET",
+      "nombre": "buscar",
+      "parametros": {
+        "Estado": {
+          "descripcion": "Nombre o número de `EstadoCertificacion` (Creada, EnProgreso, Completada, Error), sensible a mayúsculas; inválido → 500 del framework. Se aplica **después de paginar**.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Estapa": {
+          "descripcion": "Nombre o número de `EtapaCertificacion` (VerificacionSII, IngresoDatos, ConfiguracionSII, DeclaracionFinal, Completada), sensible a mayúsculas; inválido → 500 del framework. **Así se llama**: `Etapa` se ignora sin aviso. Se aplica **después de paginar**.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Fecha": {
+          "descripcion": "`aaaammdd-aaaammdd`: certificaciones con algún cambio de estado en el rango. Sin fin, hasta ahora. El fin cuenta desde las 00:00 de ese día, así que el día final queda prácticamente afuera. Se aplica antes de paginar. Formato inválido → 500 del framework.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "PasoEnSII": {
+          "descripcion": "Nombre o número de `PasoCertificacion` (Ninguno, Postulacion, Prueba, Simulacion, Intercambio, MuestrasImpresas), sensible a mayúsculas; inválido → 500 del framework. Se aplica **después de paginar**.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "RUT": {
+          "descripcion": "RUT de la empresa, comparado tal cual, sin normalizar: sin puntos, con guion y la K en mayúscula. Se aplica antes de paginar.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "cantidadPorPagina": {
+          "descripcion": "Filas por página. La API no impone tope; se recomienda no pasar de 100.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "pagina": {
+          "descripcion": "Página, desde 1. Menor que 1 produce un 500.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [],
+        "nunca": []
+      },
+      "respuesta": {
+        "de": {
+          "nombre": "Certificacion",
+          "t": "ref"
+        },
+        "t": "lista"
+      },
+      "resumen": "Buscar certificación, especificando un set de filtros.",
+      "ruta": "/v1/certificaciones/buscar/{pagina}/{cantidadPorPagina}"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "ninguno",
+      "enCabecera": {},
+      "enCuerpo": [],
+      "enQuery": [],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v1"
+      ],
+      "id": "certificaciones_v1_consultar",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "GET",
+      "nombre": "consultar",
+      "parametros": {
+        "rut": {
+          "descripcion": "RUT de la empresa",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "ERROR_GENERAL"
+        ],
+        "nunca": []
+      },
+      "respuesta": {
+        "nombre": "Certificacion",
+        "t": "ref"
+      },
+      "resumen": "Obtener los datos de una certificación, dado el RUT de la empresa.",
+      "ruta": "/v1/certificaciones/{rut}/consultar"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "CertData",
+        "Contrasenna",
+        "Sets",
+        "TodosSets"
+      ],
+      "enQuery": [],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v1"
+      ],
+      "id": "certificaciones_v1_crear",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "crear",
+      "parametros": {
+        "CertData": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Sets": {
+          "descripcion": "Listado de sets a certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        },
+        "TodosSets": {
+          "descripcion": "Certificar todos los sets posibles según el SII. Si es `true`, `Sets` se ignora.",
+          "requerido": false,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "SII_ERROR_CXN"
+        ],
+        "nunca": [
+          "CERTIFICACION_EXISTE_EN_OTRO_CLIENTE",
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "DATOS_REQUERIDOS",
+          "EMPRESA_VERIFICACION_ACTIVIDADES_SII",
+          "INSUFICIENTE_SALDO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SET_AMBAS_BOLETAS_JUNTAS",
+          "SET_BASICO_REQUERIDO_SII",
+          "SET_CERTIFICADO",
+          "SET_DTE_BOLETA_JUNTOS",
+          "SET_REQUERIDO",
+          "SII_RESPUESTA_INESPERADA",
+          "SITUACION_SII_EMPRESA_REP_LEGAL"
+        ]
+      },
+      "respuesta": {
+        "nombre": "Certificacion",
+        "t": "ref"
+      },
+      "resumen": "Crear una nueva certificación.",
+      "ruta": "/v1/certificaciones/{rut}/crear"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "correoContactoEmpresa",
+        "correoContactoSii"
+      ],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v1"
+      ],
+      "id": "certificaciones_v1_declarar_cumplimiento",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "declarar_cumplimiento",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "correoContactoEmpresa": {
+          "descripcion": "Correo de contacto entre empresas. (opcional)",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "correoContactoSii": {
+          "descripcion": "Correo de contacto SII. (opcional)",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "ERROR_DECLARANDO_CUMPLIMENTO",
+          "ERROR_GENERAL",
+          "RESPALDO_EN_PROCESO"
+        ],
+        "nunca": [
+          "RESPALDO_FALLIDO"
+        ]
+      },
+      "respuesta": {
+        "t": "booleano"
+      },
+      "resumen": "Declarar cumplimiento a la certificación en curso.",
+      "ruta": "/v1/certificaciones/{rut}/declarar-cumplimiento"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Certificado",
+        "Direccion",
+        "DireccionRegional",
+        "Giro",
+        "Productos",
+        "RazonSocial",
+        "Referencia",
+        "Servicios",
+        "Sets"
+      ],
+      "enQuery": [],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v1"
+      ],
+      "id": "certificaciones_v1_iniciar",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "iniciar",
+      "parametros": {
+        "Certificado": {
+          "descripcion": "Actualizar los datos del certificado. (v2+)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Certificado",
+            "t": "ref"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionRegional": {
+          "descripcion": "Direccion regional",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Giro": {
+          "descripcion": "Giro comercial",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Productos": {
+          "descripcion": "Listado de productos. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Producto",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "RazonSocial": {
+          "descripcion": "Razon social",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Referencia": {
+          "descripcion": "Referencia",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Servicios": {
+          "descripcion": "Listado de servicios. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Servicio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Sets": {
+          "descripcion": "Sets a certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "PRODUCTO_REQUERIDO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SERVICIO_REQUERIDO",
+          "SET_AMBAS_BOLETAS_JUNTAS",
+          "SET_BASICO_REQUERIDO_SII",
+          "SET_CERTIFICADO",
+          "SET_DTE_BOLETA_JUNTOS",
+          "SET_REQUERIDO",
+          "SII_RESPUESTA_INESPERADA",
+          "VALOR_REQUERIDO"
+        ]
+      },
+      "respuesta": {
+        "t": "booleano"
+      },
+      "resumen": "Iniciar el proceso de certificación.",
+      "ruta": "/v1/certificaciones/{rut}/iniciar"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Certificado",
+        "Direccion",
+        "DireccionRegional",
+        "Giro",
+        "Motivo",
+        "Paso",
+        "Productos",
+        "RazonSocial",
+        "Referencia",
+        "Servicios",
+        "Sets"
+      ],
+      "enQuery": [],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v1"
+      ],
+      "id": "certificaciones_v1_reiniciar",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "reiniciar",
+      "parametros": {
+        "Certificado": {
+          "descripcion": "Actualizar los datos del certificado. (v2+)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Certificado",
+            "t": "ref"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionRegional": {
+          "descripcion": "Direccion regional",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Giro": {
+          "descripcion": "Giro comercial",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Motivo": {
+          "descripcion": "Motivo por el cual se reinicia la certificación.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Paso": {
+          "descripcion": null,
+          "requerido": false,
+          "tipo": {
+            "nombre": "ReiniciarProceso",
+            "t": "enum"
+          }
+        },
+        "Productos": {
+          "descripcion": "Listado de productos. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Producto",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "RazonSocial": {
+          "descripcion": "Razon social",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Referencia": {
+          "descripcion": "Referencia",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Servicios": {
+          "descripcion": "Listado de servicios. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Servicio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Sets": {
+          "descripcion": "Sets a certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "SII_ERROR_CXN"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SET_AMBAS_BOLETAS_JUNTAS",
+          "SET_BASICO_REQUERIDO_SII",
+          "SET_CERTIFICADO",
+          "SET_DTE_BOLETA_JUNTOS",
+          "SET_REQUERIDO",
+          "SII_RESPUESTA_INESPERADA",
+          "VALOR_REQUERIDO"
+        ]
+      },
+      "respuesta": {
+        "t": "booleano"
+      },
+      "resumen": "Reinicia la certificación, eliminando todos los datos generados para la misma.",
+      "ruta": "/v1/certificaciones/{rut}/reiniciar"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "ninguno",
+      "enCabecera": {},
+      "enCuerpo": [],
+      "enQuery": [],
+      "enRuta": [],
+      "grupo": [
+        "certificaciones",
+        "v1"
+      ],
+      "id": "certificaciones_v1_stats",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "GET",
+      "nombre": "stats",
+      "parametros": {},
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [],
+        "nunca": []
+      },
+      "respuesta": {
+        "nombre": "Estadisticas",
+        "t": "ref"
+      },
+      "resumen": "Muestra estadísticas de las certificaciones.",
+      "ruta": "/v1/certificaciones/stats"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Certificado",
+        "Direccion",
+        "DireccionRegional",
+        "Giro",
+        "Productos",
+        "RazonSocial",
+        "Referencia",
+        "Servicios",
+        "Sets"
+      ],
+      "enQuery": [],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v2"
+      ],
+      "id": "certificaciones_v2_actualizar",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "actualizar",
+      "parametros": {
+        "Certificado": {
+          "descripcion": "Actualizar los datos del certificado. (v2+)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Certificado",
+            "t": "ref"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionRegional": {
+          "descripcion": "Direccion regional",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Giro": {
+          "descripcion": "Giro comercial",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Productos": {
+          "descripcion": "Listado de productos. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Producto",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "RazonSocial": {
+          "descripcion": "Razon social",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Referencia": {
+          "descripcion": "Referencia",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Servicios": {
+          "descripcion": "Listado de servicios. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Servicio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Sets": {
+          "descripcion": "Sets a certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "SII_ERROR_CXN"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SET_AMBAS_BOLETAS_JUNTAS",
+          "SET_BASICO_REQUERIDO_SII",
+          "SET_CERTIFICADO",
+          "SET_DTE_BOLETA_JUNTOS",
+          "SET_REQUERIDO",
+          "SII_RESPUESTA_INESPERADA",
+          "VALOR_REQUERIDO"
+        ]
+      },
+      "respuesta": {
+        "t": "booleano"
+      },
+      "resumen": "Actualizar los datos de una certificación.",
+      "ruta": "/v2/certificaciones/{rut}/actualizar"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "CertData",
+        "Contrasenna",
+        "Sets",
+        "TodosSets"
+      ],
+      "enQuery": [],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v2"
+      ],
+      "id": "certificaciones_v2_crear",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "crear",
+      "parametros": {
+        "CertData": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Sets": {
+          "descripcion": "Listado de sets a certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        },
+        "TodosSets": {
+          "descripcion": "Certificar todos los sets posibles según el SII. Si es `true`, `Sets` se ignora.",
+          "requerido": false,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "SII_ERROR_CXN"
+        ],
+        "nunca": [
+          "CERTIFICACION_EXISTE_EN_OTRO_CLIENTE",
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "DATOS_REQUERIDOS",
+          "INSUFICIENTE_SALDO",
+          "NO_CERTIFICATE",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SET_AMBAS_BOLETAS_JUNTAS",
+          "SET_BASICO_REQUERIDO_SII",
+          "SET_CERTIFICADO",
+          "SET_DTE_BOLETA_JUNTOS",
+          "SET_REQUERIDO",
+          "SII_RESPUESTA_INESPERADA"
+        ]
+      },
+      "respuesta": {
+        "nombre": "Certificacion",
+        "t": "ref"
+      },
+      "resumen": "Crear una nueva certificación.",
+      "ruta": "/v2/certificaciones/{rut}/crear"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Certificado",
+        "Direccion",
+        "DireccionRegional",
+        "Giro",
+        "Productos",
+        "RazonSocial",
+        "Referencia",
+        "Servicios",
+        "Sets"
+      ],
+      "enQuery": [],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificaciones",
+        "v2"
+      ],
+      "id": "certificaciones_v2_iniciar",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "iniciar",
+      "parametros": {
+        "Certificado": {
+          "descripcion": "Actualizar los datos del certificado. (v2+)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Certificado",
+            "t": "ref"
+          }
+        },
+        "Direccion": {
+          "descripcion": "Direccion",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "DireccionRegional": {
+          "descripcion": "Direccion regional",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Giro": {
+          "descripcion": "Giro comercial",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Productos": {
+          "descripcion": "Listado de productos. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Producto",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "RazonSocial": {
+          "descripcion": "Razon social",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Referencia": {
+          "descripcion": "Referencia",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Servicios": {
+          "descripcion": "Listado de servicios. (nombre;precio)",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Servicio",
+              "t": "ref"
+            },
+            "t": "lista"
+          }
+        },
+        "Sets": {
+          "descripcion": "Sets a certificar.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "de": {
+              "nombre": "Set",
+              "t": "enum"
+            },
+            "t": "lista"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "SII_ERROR_CXN"
+        ],
+        "nunca": [
+          "CERTIFICADO_DIGITAL_REQUERIDO",
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "PRODUCTO_REQUERIDO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII",
+          "SERVICIO_REQUERIDO",
+          "SET_AMBAS_BOLETAS_JUNTAS",
+          "SET_BASICO_REQUERIDO_SII",
+          "SET_CERTIFICADO",
+          "SET_DTE_BOLETA_JUNTOS",
+          "SET_REQUERIDO",
+          "SII_RESPUESTA_INESPERADA",
+          "VALOR_REQUERIDO"
+        ]
+      },
+      "respuesta": {
+        "t": "booleano"
+      },
+      "resumen": "Iniciar el proceso de certificación.",
+      "ruta": "/v2/certificaciones/{rut}/iniciar"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "ContrasennaPfx",
+        "Usuario"
+      ],
+      "enQuery": [],
+      "enRuta": [],
+      "grupo": [
+        "certificados"
+      ],
+      "id": "certificados_v1_descargar_e_cert",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "descargar_e_cert",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña de la cuenta en E-Cert. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "ContrasennaPfx": {
+          "descripcion": "Contraseña con la que E-Cert protege el PFX descargado. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "Usuario": {
+          "descripcion": "Usuario que viene en el correo de E-cert de descarga.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "ERROR_DESCARGANDO_CERTIFICADO"
+        ],
+        "nunca": []
+      },
+      "respuesta": {
+        "t": "texto"
+      },
+      "resumen": "Descargar un certificado desde E-Cert.",
+      "ruta": "/v1/certificado/descargar/e-cert"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Empresa",
+        "Subscriptor"
+      ],
+      "enQuery": [],
+      "enRuta": [],
+      "grupo": [
+        "certificados"
+      ],
+      "id": "certificados_v1_solicitar",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "solicitar",
+      "parametros": {
+        "Empresa": {
+          "descripcion": "Datos de la empresa.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Empresa",
+            "t": "ref"
+          }
+        },
+        "Subscriptor": {
+          "descripcion": "Datos del representante legal.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "nombre": "Subscriptor",
+            "t": "ref"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "ERROR_SOLICITANDO_CERTIFICADO"
+        ],
+        "nunca": []
+      },
+      "respuesta": {
+        "t": "texto"
+      },
+      "resumen": "Solicita un certificado.",
+      "ruta": "/v1/certificado/solicitar"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "actualizar",
+        "ambiente"
+      ],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "certificados"
+      ],
+      "id": "certificados_v1_validar",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "validar",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "actualizar": {
+          "descripcion": "Actualiza los permisos, si el certificado es admin, pero no tiene los permisos, (enviar, consultar, obtener, firmar, anular). Por defecto no se actualiza, solo se consulta. Pasar \"true\" para actualizar. Solo se acepta con ambiente Homologacion: con Produccion responde DATOS_INVALIDOS.",
+          "requerido": false,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII contra el que se valida el certificado: 0 = Homologación (certificación), 1 = Producción. Si se omite, valida en **producción**: páselo siempre explícito. Un certificado habilitado solo en uno de los dos ambientes queda rechazado al validar contra el otro. Con `actualizar=true` solo se acepta 0: con producción responde `DATOS_INVALIDOS`. Un valor que no es un número (por ejemplo `prod`) no da error: valida en producción, el default. Un número distinto de 0 y 1 no da error y valida en homologación.",
+          "requerido": false,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "SII_ERROR_CXN"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "DATOS_INVALIDOS",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII"
+        ]
+      },
+      "respuesta": {
+        "t": "booleano"
+      },
+      "resumen": "Valida que el certificado tenga permisos para la empresa.",
+      "ruta": "/v1/certificado/{rut}/validar"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [
+        "representantes"
+      ],
+      "enRuta": [
+        "rut"
+      ],
+      "grupo": [
+        "empresas"
+      ],
+      "id": "empresas_v1_datos",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "datos",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "representantes": {
+          "descripcion": "Si es \"true\", agrega los representantes legales vigentes y su forma de actuación, leídos de Mi SII (producción). Suma dos consultas al SII, por eso no se incluyen por defecto: sin el parámetro, RepresentantesLegales y FormaActuacionRepresentantes vienen en null.",
+          "requerido": false,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "SII_ERROR_CXN"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "NO_CERTIFICATE",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII"
+        ]
+      },
+      "respuesta": {
+        "nombre": "EmpresaInfo",
+        "t": "ref"
+      },
+      "resumen": "Obtiene la información de la empresa.",
+      "ruta": "/v1/empresas/{rut}/datos"
+    },
+    {
+      "ambiente": "ruta",
+      "ambienteObligatorio": true,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "Contrasenna",
+        "Data"
+      ],
+      "enQuery": [],
+      "enRuta": [
+        "rutEmpresa",
+        "rutUsuario",
+        "ambiente"
+      ],
+      "grupo": [
+        "empresas"
+      ],
+      "id": "empresas_v1_permisos",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "permisos",
+      "parametros": {
+        "Contrasenna": {
+          "descripcion": "Contraseña del PFX, en claro o cifrada con la clave de cifrado del perfil del cliente. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "Data": {
+          "descripcion": "PFX del certificado, en base64. Dato sensible: no se registra en logs del integrador.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "ambiente": {
+          "descripcion": "Ambiente del SII: 0 = Homologación (certificación), 1 = Producción. El segmento es opcional en la API: si se omite, opera en **producción**. Páselo siempre explícito. Un valor que no es un número (por ejemplo `prod`) no da error: la operación corre en producción, el default. Un número distinto de 0 y 1 no da error y corre en homologación.",
+          "requerido": true,
+          "tipo": {
+            "nombre": "Ambiente",
+            "t": "enum"
+          }
+        },
+        "rutEmpresa": {
+          "descripcion": "RUT de la empresa.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "rutUsuario": {
+          "descripcion": "RUT del usuario.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "CERT_ERROR",
+          "ERROR_GENERAL",
+          "SEC_USER_NOT_AUTHENTICATED",
+          "SII_ERROR_CXN"
+        ],
+        "nunca": [
+          "CERT_AUTH_NOT_CONFIGURED",
+          "CERT_EXPIRADO",
+          "CERT_NO_CONFIGURADO_AUTH",
+          "CERT_NO_VALIDO",
+          "CERT_REQUERIDO",
+          "CERT_REVOCADO",
+          "CERT_SIN_PERMISO",
+          "SEC_EMP_NOT_AUTHORIZED",
+          "SEC_USER_BOLSII"
+        ]
+      },
+      "respuesta": {
+        "t": "booleano"
+      },
+      "resumen": "Actualiza el usuario con RUT {rutUsuario} con permisos en el SII para la empresa con RUT {rutEmpresa}.",
+      "ruta": "/v1/empresas/{rutEmpresa}/permisos/{rutUsuario}/{ambiente}"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": [
+        "email",
+        "escenario",
+        "prueba",
+        "referencia_externa",
+        "rut",
+        "url_retorno"
+      ],
+      "enQuery": [],
+      "enRuta": [],
+      "grupo": [
+        "portabilidad"
+      ],
+      "id": "portabilidad_v1_sesiones",
+      "idempotente": false,
+      "irreversible": false,
+      "metodo": "POST",
+      "nombre": "sesiones",
+      "parametros": {
+        "email": {
+          "descripcion": "Correo de notificaciones del usuario final. Opcional.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "escenario": {
+          "descripcion": "Solo con `prueba` en `true`: el guion que recorre la sesión de prueba. Con `escenario`, el guion de la empresa empieza de cero; sin él, sigue donde iba (`camino_feliz` si es la primera). Si no quiere elegir uno, omítalo o mande `null`.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto",
+            "valores": [
+              "camino_feliz",
+              "certificado_no_administrador",
+              "conflicto",
+              "respaldo_en_curso",
+              "resolucion_emitida"
+            ]
+          }
+        },
+        "prueba": {
+          "descripcion": "true para una sesión de prueba. Por omisión, false.",
+          "requerido": false,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "referencia_externa": {
+          "descripcion": "Su identificador del usuario o del trámite, de hasta 100 caracteres. Opcional.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        },
+        "rut": {
+          "descripcion": "RUT de la empresa, con o sin puntos y con guion. Es el único RUT que la sesión puede leer.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "url_retorno": {
+          "descripcion": "URL https a la que vuelve el usuario al terminar. Opcional.",
+          "requerido": false,
+          "tipo": {
+            "anulable": true,
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409"
+        ],
+        "manual": [
+          "DEMASIADAS_SESIONES",
+          "ERROR_GENERAL",
+          "FUNCION_NO_VERIFICABLE"
+        ],
+        "nunca": [
+          "DATOS_INVALIDOS",
+          "FUNCION_NO_CONTRATADA",
+          "PORTABILIDAD_NO_HABILITADA",
+          "PRODUCCION_NO_HABILITADA"
+        ]
+      },
+      "respuesta": {
+        "nombre": "SesionDePortabilidad",
+        "t": "ref"
+      },
+      "resumen": "Crear una sesión del widget de portabilidad para una empresa.",
+      "ruta": "/v1/portabilidad/sesiones"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "ninguno",
+      "enCabecera": {},
+      "enCuerpo": [],
+      "enQuery": [],
+      "enRuta": [
+        "id"
+      ],
+      "grupo": [
+        "respaldos"
+      ],
+      "id": "respaldos_v1_consultar",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "GET",
+      "nombre": "consultar",
+      "parametros": {
+        "id": {
+          "descripcion": "Identificador del respaldo: 32 caracteres hexadecimales en minúscula, el `id` del listado o el que va en la `url` del aviso.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE"
+        ],
+        "manual": [
+          "ERROR_GENERAL"
+        ],
+        "nunca": [
+          "FUNCION_NO_CONTRATADA",
+          "RESPALDO_NO_EXISTE"
+        ]
+      },
+      "respuesta": {
+        "nombre": "Respaldo",
+        "t": "ref"
+      },
+      "resumen": "Consultar el estado de un respaldo MiPyme.",
+      "ruta": "/v1/respaldos/{id}"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "ninguno",
+      "enCabecera": {},
+      "enCuerpo": [],
+      "enQuery": [],
+      "enRuta": [
+        "id"
+      ],
+      "grupo": [
+        "respaldos"
+      ],
+      "id": "respaldos_v1_descargar",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "GET",
+      "nombre": "descargar",
+      "parametros": {
+        "id": {
+          "descripcion": "Identificador del respaldo, el `id` del listado o el que va en la `url` del aviso.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {
+        "formato": "json"
+      },
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE",
+          "RESPALDO_EN_PROCESO"
+        ],
+        "manual": [
+          "ERROR_GENERAL"
+        ],
+        "nunca": [
+          "FUNCION_NO_CONTRATADA",
+          "RESPALDO_FALLIDO",
+          "RESPALDO_NO_EXISTE",
+          "RESPALDO_VENCIDO"
+        ]
+      },
+      "respuesta": {
+        "nombre": "DescargaDeRespaldo",
+        "t": "ref"
+      },
+      "resumen": "Descargar el archivo .zip de un respaldo MiPyme.",
+      "ruta": "/v1/respaldos/{id}/descargar"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "ninguno",
+      "enCabecera": {},
+      "enCuerpo": [],
+      "enQuery": [
+        "rut"
+      ],
+      "enRuta": [],
+      "grupo": [
+        "respaldos"
+      ],
+      "id": "respaldos_v1_listar",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "GET",
+      "nombre": "listar",
+      "parametros": {
+        "rut": {
+          "descripcion": "RUT de la empresa, con o sin puntos y con guion (`11111111-1` o `11.111.111-1`). Sin guion, la API lo pone antes del último carácter: `111111111` se lee `11111111-1`.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE"
+        ],
+        "manual": [
+          "ERROR_GENERAL"
+        ],
+        "nunca": [
+          "FUNCION_NO_CONTRATADA"
+        ]
+      },
+      "respuesta": {
+        "nombre": "ListaDeRespaldos",
+        "t": "ref"
+      },
+      "resumen": "Listar los respaldos MiPyme de una empresa.",
+      "ruta": "/v1/respaldos"
+    }
+  ],
+  "versionDelContrato": "1.19.0"
+}
