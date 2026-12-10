@@ -1,0 +1,139 @@
+{
+  "enums": [
+    {
+      "descripcion": "Ambientes del SII.",
+      "nombre": "Ambiente",
+      "tipo": "entero",
+      "valores": [
+        {"descripcion": "Homologación.", "nombre": "Homologacion", "valor": 0},
+        {"descripcion": "Producción.", "nombre": "Produccion", "valor": 1}
+      ]
+    },
+    {
+      "descripcion": null,
+      "nombre": "Color",
+      "tipo": "texto",
+      "valores": [
+        {"descripcion": null, "nombre": "RojoOscuro", "valor": "rojo_oscuro"},
+        {"descripcion": "Azul.", "nombre": "Azul", "valor": "azul"}
+      ]
+    }
+  ],
+  "esquemas": {
+    "Nodo": {
+      "descripcion": "Un nodo que se nombra a sí mismo.",
+      "propiedades": {
+        "color": {"descripcion": null, "requerido": false, "tipo": {"nombre": "Color", "t": "enum"}},
+        "extra": {"descripcion": null, "requerido": false, "tipo": {"t": "cualquiera"}},
+        "hijos": {"descripcion": "Los hijos.", "requerido": true, "tipo": {"de": {"nombre": "Nodo", "t": "ref"}, "t": "lista"}},
+        "padre": {"descripcion": null, "requerido": false, "tipo": {"anulable": true, "nombre": "Nodo", "t": "ref"}},
+        "peso": {"descripcion": null, "requerido": false, "tipo": {"anulable": true, "t": "numero"}},
+        "porColor": {"descripcion": null, "requerido": false, "tipo": {"claves": ["rojo_oscuro", "azul"], "de": {"t": "entero"}, "t": "mapa"}}
+      }
+    },
+    "Raro": {
+      "descripcion": null,
+      "propiedades": {
+        "class": {"descripcion": null, "requerido": false, "tipo": {"t": "booleano"}},
+        "con-guion": {"descripcion": null, "requerido": false, "tipo": {"t": "texto"}},
+        "normal": {"descripcion": null, "requerido": false, "tipo": {"nombre": "Nodo", "t": "ref"}}
+      }
+    }
+  },
+  "formato": 1,
+  "operaciones": [
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "ninguno",
+      "enCabecera": {},
+      "enCuerpo": [],
+      "enQuery": [],
+      "enRuta": [],
+      "grupo": ["dos", "v1"],
+      "id": "dos_v1_contar",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "GET",
+      "nombre": "contar",
+      "parametros": {},
+      "queryFija": {},
+      "reintentable": {"automatico": [], "manual": [], "nunca": []},
+      "respuesta": {"t": "entero"},
+      "resumen": "Contar.",
+      "ruta": "/v1/dos/contar"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "ninguno",
+      "enCabecera": {},
+      "enCuerpo": [],
+      "enQuery": [],
+      "enRuta": [],
+      "grupo": ["dos", "v1"],
+      "id": "dos_v1_raro",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "GET",
+      "nombre": "raro",
+      "parametros": {},
+      "queryFija": {"formato": "json"},
+      "reintentable": {"automatico": ["429"], "manual": [], "nunca": []},
+      "respuesta": {"nombre": "Raro", "t": "ref"},
+      "resumen": "",
+      "ruta": "/v1/dos/raro"
+    },
+    {
+      "ambiente": "query",
+      "ambienteObligatorio": true,
+      "cuerpo": "ninguno",
+      "enCabecera": {"consultarSii": "X-Consultar-Sii"},
+      "enCuerpo": [],
+      "enQuery": ["ambiente", "color"],
+      "enRuta": ["rut"],
+      "grupo": ["uno"],
+      "id": "uno_v1_leer",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "GET",
+      "nombre": "leer",
+      "parametros": {
+        "ambiente": {"descripcion": "Ambiente del SII.", "requerido": false, "tipo": {"nombre": "Ambiente", "t": "enum"}},
+        "color": {"descripcion": "El color.", "requerido": false, "tipo": {"nombre": "Color", "t": "enum"}},
+        "consultarSii": {"descripcion": "Con `forzar`, vuelve a preguntar.", "requerido": false, "tipo": {"t": "texto"}},
+        "rut": {"descripcion": "RUT de la empresa.", "requerido": true, "tipo": {"t": "texto"}}
+      },
+      "queryFija": {},
+      "reintentable": {"automatico": ["409", "429"], "manual": ["UKN"], "nunca": []},
+      "respuesta": {"nombre": "Nodo", "t": "ref"},
+      "resumen": "Leer un nodo.",
+      "ruta": "/v1/uno/{rut}"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
+      "cuerpo": "plano",
+      "enCabecera": {},
+      "enCuerpo": ["Datos", "Ids"],
+      "enQuery": [],
+      "enRuta": [],
+      "grupo": ["uno"],
+      "id": "uno_v1_lote_borrar",
+      "idempotente": false,
+      "irreversible": true,
+      "metodo": "POST",
+      "nombre": "lote.borrar",
+      "parametros": {
+        "Datos": {"descripcion": null, "requerido": false, "tipo": {"propiedades": {"motivo": {"descripcion": null, "requerido": true, "tipo": {"t": "texto"}}}, "t": "objeto"}},
+        "Ids": {"descripcion": "Los ids.", "requerido": true, "tipo": {"de": {"t": "entero"}, "t": "lista"}}
+      },
+      "queryFija": {},
+      "reintentable": {"automatico": [], "manual": [], "nunca": []},
+      "respuesta": null,
+      "resumen": "Borrar un lote.",
+      "ruta": "/v1/uno/lote"
+    }
+  ],
+  "versionDelContrato": "1.0.0"
+}
