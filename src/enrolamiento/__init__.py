@@ -40,7 +40,11 @@ from enrolamiento._generated.opciones import OpcionesDeLlamada
 from enrolamiento._generated.operaciones import VERSION_DEL_CONTRATO
 from enrolamiento._version import VERSION
 
+URL_DEL_SANDBOX = ClienteEnrolamiento.URL_DEL_SANDBOX
+"""La URL del sandbox (guía 9); la misma que `ClienteEnrolamiento.URL_DEL_SANDBOX`."""
+
 __all__ = [
+    "URL_DEL_SANDBOX",
     "VERSION",
     "VERSION_DEL_CONTRATO",
     "Ambiente",

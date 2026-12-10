@@ -101,9 +101,9 @@ branch = true
 source_pkgs = ["enrolamiento"]
 
 [tool.coverage.report]
-# Piso de partida: lo que da el esqueleto (47,17 %: _nucleo/operacion.py y transporte.py todavía sin pruebas). Se sube
-# a medida que llegan el núcleo y sus pruebas; la meta para 0.1.0 es 95.
-fail_under = 47
+# El núcleo completo con sus pruebas da 99 %; el piso deja un margen chico para las ramas que dependen del sistema
+# (Windows, OpenSSL ausente).
+fail_under = 97
 show_missing = true
 skip_covered = true
 exclude_also = [
