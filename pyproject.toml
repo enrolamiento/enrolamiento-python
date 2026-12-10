@@ -184,12 +184,14 @@ ignore = [
     "RUF001",   # caracteres ambiguos: los mensajes llevan «», tildes y U+FFFD a propósito
     "RUF002",
     "RUF003",
+    "PLR2004",  # números en comparaciones: statuses HTTP, calendario y límites de la guía, más claros a la vista
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
     "S101",     # assert es la forma de pytest
-    "PLR2004",  # números en las comprobaciones
+    "S311",     # random con semilla para generar casos, no para criptografía
+    "PLC0415",  # imports locales en pruebas que los necesitan aisladas
     "SLF001",   # las pruebas miran lo privado
     "FBT",
     "S603",     # las pruebas corren subprocesos con argumentos fijos (git, el Python de la prueba)
@@ -198,8 +200,6 @@ ignore = [
 "tools/**" = [
     "T20",      # las herramientas escriben en la consola
 ]
-# Una línea de 121 columnas en la base; se quita cuando el dueño del archivo la corte.
-"src/enrolamiento/_errores.py" = ["E501"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"

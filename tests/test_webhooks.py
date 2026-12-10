@@ -10,7 +10,7 @@ import re
 import traceback
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from typing import cast
 
 import pytest
@@ -65,7 +65,7 @@ def ms(fecha: str) -> int:
 
 
 class HeadersDeDjango(Mapping[str, str]):
-    """`request.headers` de Django (`HttpHeaders`): un Mapping que no distingue mayúsculas, con nombres en Title-Case."""
+    """`request.headers` de Django (`HttpHeaders`): Mapping que no distingue mayúsculas, nombres en Title-Case."""
 
     def __init__(self, meta: Mapping[str, str]) -> None:
         self._datos = {
@@ -627,7 +627,7 @@ def test_una_fecha_valida_se_lee_al_milisegundo(fecha: str, esperado: str) -> No
 
 def test_el_instante_coincide_con_datetime_en_fechas_al_azar() -> None:
     azar = random.Random(20261209)
-    inicio = datetime(1, 1, 1, tzinfo=timezone.utc)
+    inicio = datetime(1, 1, 1, tzinfo=UTC)
     for _ in range(5000):
         momento = inicio + timedelta(
             days=azar.randrange(1, 3652057), seconds=azar.randrange(86400), milliseconds=azar.randrange(1000)
@@ -635,7 +635,7 @@ def test_el_instante_coincide_con_datetime_en_fechas_al_azar() -> None:
         desfase = azar.randrange(-(24 * 60 - 1), 24 * 60)
         local = momento.astimezone(timezone(timedelta(minutes=desfase)))
         texto = local.isoformat(timespec="milliseconds")
-        esperado = (momento - datetime(1970, 1, 1, tzinfo=timezone.utc)) // timedelta(milliseconds=1)
+        esperado = (momento - datetime(1970, 1, 1, tzinfo=UTC)) // timedelta(milliseconds=1)
         assert webhooks._instante(texto) == esperado, texto  # pyright: ignore[reportPrivateUsage]
 
 
@@ -648,9 +648,9 @@ def test_firmar_devuelve_las_dos_cabeceras_que_verificar_exige() -> None:
 
 
 def test_firmar_sin_fecha_usa_la_hora_actual_en_iso_utc_con_milisegundos() -> None:
-    antes = datetime.now(timezone.utc) - timedelta(milliseconds=1)
+    antes = datetime.now(UTC) - timedelta(milliseconds=1)
     cabeceras = webhooks.firmar(CUERPO, SECRETO)
-    despues = datetime.now(timezone.utc)
+    despues = datetime.now(UTC)
     fecha = cabeceras["X-Enrolamiento-Fecha"]
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z", fecha, re.ASCII)
     assert antes <= datetime.fromisoformat(fecha.replace("Z", "+00:00")) <= despues

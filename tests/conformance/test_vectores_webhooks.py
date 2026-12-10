@@ -61,7 +61,7 @@ def _validar_caso(caso: object) -> None:
     if not isinstance(entrada, dict) or not isinstance(esperado, dict):
         raise VectorInvalido(f"{nombre}: `entrada` y `esperado` deben ser objetos.")
     claves_entrada = set(cast("dict[str, object]", entrada))
-    if not claves_entrada <= _CLAVES_DE_ENTRADA or not _CLAVES_DE_ENTRADA_OBLIGATORIAS <= claves_entrada:
+    if not claves_entrada <= _CLAVES_DE_ENTRADA or not claves_entrada >= _CLAVES_DE_ENTRADA_OBLIGATORIAS:
         raise VectorInvalido(f"{nombre}: claves de `entrada` desconocidas o faltantes: {sorted(claves_entrada)}.")
     claves_esperado = set(cast("dict[str, object]", esperado))
     if not claves_esperado <= _CLAVES_DE_ESPERADO or "valido" not in claves_esperado:

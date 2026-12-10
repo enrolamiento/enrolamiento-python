@@ -24,7 +24,7 @@ import json
 import re
 import time
 from collections.abc import Iterable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Protocol, cast
 
 from enrolamiento._errores import ErrorDeConfiguracion, ErrorDeFirma
@@ -218,7 +218,7 @@ def _calcular_firma(clave: bytes, fecha: str, cuerpo: bytes) -> str:
 
 
 def _ahora_iso() -> str:
-    ahora = datetime.now(timezone.utc)
+    ahora = datetime.now(UTC)
     return ahora.strftime("%Y-%m-%dT%H:%M:%S.") + f"{ahora.microsecond // 1000:03d}Z"
 
 

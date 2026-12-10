@@ -94,7 +94,9 @@ class ErrorDeApi(EnrolamientoError):
         self.mensaje = mensaje
         self.reintentable = reintentable
         self.operacion = operacion
-        self.url_de_ayuda = _GUIA_DE_ERRORES if codigo is None else _GUIA_DE_ERRORES + "#error-" + quote(codigo, safe="")
+        self.url_de_ayuda = (
+            _GUIA_DE_ERRORES if codigo is None else _GUIA_DE_ERRORES + "#error-" + quote(codigo, safe="")
+        )
         self.cabeceras = {k.lower(): v for k, v in cabeceras.items()}
         self.cuerpo = cuerpo
 

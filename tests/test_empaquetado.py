@@ -33,7 +33,7 @@ def test_la_version_sale_de_version_py_y_nada_mas() -> None:
     assert "version" not in proyecto["project"]
     assert proyecto["project"]["dynamic"] == ["version"]
     assert proyecto["tool"]["hatch"]["version"] == {"path": "src/enrolamiento/_version.py"}
-    from enrolamiento._version import VERSION  # noqa: PLC0415
+    from enrolamiento._version import VERSION
 
     assert enrolamiento.VERSION == VERSION
     assert "VERSION" in enrolamiento.__all__
