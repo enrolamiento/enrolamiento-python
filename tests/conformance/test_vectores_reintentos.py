@@ -1,64 +1,17 @@
-"""`vectors/reintentos.json` (guía 4): la secuencia de respuestas simuladas da los `intentos`, el error final
-(`lanza`) y, en el formato 2, el valor devuelto (`datos`).
-
-Mientras el cliente no exista, el caso corre un ciclo mínimo con las mismas piezas que usará el cliente: el
-clasificador, la lectura del 2xx y `espera_antes_de_reintentar`, sin esperar y con el azar fijo en 0,5. Las opciones
-del cliente por omisión son las de la guía 4: `max_reintentos` 2 y `espera_maxima_ms` 30000.
-"""
+"""`vectors/reintentos.json` (guía 4, formato 3), por la API pública: la secuencia de respuestas simuladas da los
+`intentos`, el error final (`lanza`), el valor devuelto (`datos`) o «sin datos» (`sinDatos`: `None`). Las esperas no
+esperan (`dormir` sustituido) y el azar está fijo en 0,5."""
 
 from __future__ import annotations
 
 from typing import cast
 
 import pytest
-from vectores import Caso, cabeceras, cargar, cuerpo, operaciones
-
-from enrolamiento import ErrorDeApi, ErrorDeConexion
-from enrolamiento._nucleo.clasificador import clasificar, error_2xx_no_json
-from enrolamiento._nucleo.json_ import leer_cuerpo_2xx
-from enrolamiento._nucleo.operacion import Operacion
-from enrolamiento._nucleo.reintentos import espera_antes_de_reintentar
+from llamada import llamar, respuesta_simulada
+from vectores import Caso, cargar
 
 _CASOS = cargar("reintentos")
-_OPERACIONES = operaciones()
-_OPCIONES_CONOCIDAS = {"maxReintentos", "esperaMaximaMs"}
-
-
-def _llamar(
-    op: Operacion, respuestas: list[dict[str, object]], max_reintentos: int, espera_maxima_ms: int
-) -> tuple[int, list[int], object, ErrorDeApi | ErrorDeConexion | None]:
-    """Intentos, esperas, datos y el error final."""
-    esperas: list[int] = []
-    intento = 0
-    while True:
-        intento += 1
-        respuesta = respuestas[intento - 1]
-        error: ErrorDeApi | ErrorDeConexion
-        if respuesta.get("red") is True:
-            error = ErrorDeConexion(operacion=op.id, tiempo_agotado=False)
-        else:
-            status = cast("int", respuesta["status"])
-            if 200 <= status <= 299:
-                lectura = leer_cuerpo_2xx(cuerpo(respuesta))
-                if lectura.tipo == "no_json":
-                    # Nunca se reintenta: se lanza tras un solo pedido.
-                    no_json = error_2xx_no_json(
-                        operacion=op.id, status=status, cabeceras=cabeceras(respuesta), texto=lectura.texto
-                    )
-                    return intento, esperas, None, no_json
-                return intento, esperas, lectura.datos, None
-            error = clasificar(operacion=op.id, status=status, cabeceras=cabeceras(respuesta), cuerpo=cuerpo(respuesta))
-        espera = espera_antes_de_reintentar(
-            operacion=op,
-            resultado=error,
-            intento=intento,
-            max_reintentos=max_reintentos,
-            espera_maxima_ms=espera_maxima_ms,
-            azar=lambda: 0.5,
-        )
-        if espera is None:
-            return intento, esperas, None, error
-        esperas.append(espera)
+_OPCIONES = {"maxReintentos": "max_reintentos", "esperaMaximaMs": "espera_maxima_ms", "timeoutMs": "timeout_ms"}
 
 
 def test_hay_casos() -> None:
@@ -67,21 +20,25 @@ def test_hay_casos() -> None:
 
 @pytest.mark.parametrize("caso", _CASOS, ids=[c.nombre for c in _CASOS])
 def test_reintentos(caso: Caso) -> None:
-    op = _OPERACIONES[cast("str", caso.entrada["operacion"])]
-    opciones = cast("dict[str, int] | None", caso.entrada.get("opcionesDelCliente")) or {}
-    assert set(opciones) <= _OPCIONES_CONOCIDAS, f"opciones del cliente desconocidas: {set(opciones)}"
-    respuestas = cast("list[dict[str, object]]", caso.entrada["respuestas"])
-
-    intentos, esperas, datos, error = _llamar(
-        op, respuestas, opciones.get("maxReintentos", 2), opciones.get("esperaMaximaMs", 30000)
+    crudas = cast("list[dict[str, object]]", caso.entrada["respuestas"])
+    opciones = cast("dict[str, object]", caso.entrada.get("opcionesDelCliente", {}))
+    resultado = llamar(
+        caso.entrada,
+        [respuesta_simulada(r) for r in crudas],
+        ambiente=0,
+        opciones_del_cliente={_OPCIONES[k]: v for k, v in opciones.items()},
     )
+    esperado = caso.esperado
 
-    assert intentos == caso.esperado["intentos"]
-    assert len(esperas) == intentos - 1
-    if "lanza" in caso.esperado:
-        assert error is not None, f"No lanzó {caso.esperado['lanza']}."
-        assert type(error).__name__ == caso.esperado["lanza"], str(error)
-    else:
-        assert error is None, f"{type(error).__name__}: {error}"
-    if "datos" in caso.esperado:
-        assert datos == caso.esperado["datos"]
+    assert len(resultado.pedidos) == esperado["intentos"]
+    if "lanza" in esperado:
+        assert resultado.error is not None, f"No lanzó {esperado['lanza']}."
+        assert type(resultado.error).__name__ == esperado["lanza"], str(resultado.error)
+        assert resultado.error.__cause__ is None
+        assert resultado.error.__context__ is None
+        return
+    assert resultado.error is None, f"{type(resultado.error).__name__}: {resultado.error}"
+    if "datos" in esperado:
+        assert resultado.datos == esperado["datos"]
+    if "sinDatos" in esperado:
+        assert resultado.datos is None
