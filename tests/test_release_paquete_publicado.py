@@ -36,7 +36,7 @@ def _cargar() -> ModuleType:
 
 pp = _cargar()
 
-VERSION = "0.1.0"
+VERSION = "4.5.6"
 COMMIT = "a" * 40
 OTRO_COMMIT = "b" * 40
 WHEEL = f"enrolamiento-{VERSION}-py3-none-any.whl"
@@ -533,7 +533,7 @@ def test_una_respuesta_inesperada_es_error_de_registro(status: int, cuerpo: byte
         pp.estado_en_pypi(VERSION, COMMIT, SUMAS, PyPI({URL_VERSION: (status, cuerpo)}).cliente())
 
 
-@pytest.mark.parametrize(("version", "commit"), [("v0.1.0", COMMIT), ("0.1", COMMIT), (VERSION, "A" * 40)])
+@pytest.mark.parametrize(("version", "commit"), [("v4.5.6", COMMIT), ("0.1", COMMIT), (VERSION, "A" * 40)])
 def test_argumentos_mal_formados(version: str, commit: str) -> None:
     with pytest.raises(ValueError, match="tiene que"):
         pp.estado_en_pypi(version, commit, None, PyPI({}).cliente())
