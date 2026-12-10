@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "enrolamiento"
+dynamic = ["version"]
+description = "SDK oficial de Python para la API de Enrolamiento"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[tool.hatch.version]
+path = "src/enrolamiento/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/enrolamiento"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
