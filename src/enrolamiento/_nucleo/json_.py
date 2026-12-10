@@ -46,6 +46,19 @@ def _entero(digitos: str) -> object:
     return float(digitos)
 
 
+def _cargar(texto: str) -> tuple[bool, object]:
+    """`json.loads` con U5, sin lanzar: `(False, None)` si `texto` no es exactamente un valor JSON."""
+    leido = False
+    valor: object = None
+    try:
+        valor = json.loads(texto, parse_constant=_rechazar_constante, parse_int=_entero)
+        leido = True
+    except (ValueError, RecursionError):
+        # `JSONDecodeError` y `_NoEsJson` son `ValueError`. No se lanza nada acá: quien llama decide, afuera.
+        pass
+    return (True, valor) if leido else (False, None)
+
+
 def leer_json(texto: str) -> tuple[bool, object]:
     """`(True, valor)` si `texto` es exactamente un valor JSON completo, con blanco de JSON opcional alrededor;
     `(False, None)` si no lo es.
@@ -59,31 +72,54 @@ def leer_json(texto: str) -> tuple[bool, object]:
     - un documento de hasta 64 niveles se lee; uno tan profundo que agota la recursión (`RecursionError`) se trata
       como «no es JSON» (queda fuera del contrato, pero no lanza).
     """
-    leido = False
-    valor: object = None
-    try:
-        valor = json.loads(texto, parse_constant=_rechazar_constante, parse_int=_entero)
-        leido = True
-    except (ValueError, RecursionError):
-        # `JSONDecodeError` y `_NoEsJson` son `ValueError`. No se lanza nada acá: quien llama decide, afuera.
-        pass
-    if not leido:
-        return False, None
-    if _ESCAPE_DE_SURROGATE.search(texto) is not None:
+    es_json, valor = _cargar(texto)
+    if es_json and _ESCAPE_DE_SURROGATE.search(texto) is not None:
         valor = sin_surrogates(valor)
-    return True, valor
+    return es_json, valor
 
 
 def leer_json_utf8_estricto(cuerpo: bytes) -> tuple[bool, object]:
-    """Como `leer_json`, pero sobre bytes que tienen que ser UTF-8 válido: un byte inválido da `(False, None)` en vez
-    de un U+FFFD. No quita un BOM: un U+FEFF al comienzo no es JSON. Para lo que se firma (los webhooks), donde un
-    cuerpo alterado no se repara. Nunca lanza."""
+    """El cuerpo de un webhook ya verificado (guía 7, «El cuerpo»): `(True, valor)` o `(False, None)`. Nunca lanza.
+
+    Lo firmado no se repara, se rechaza: un byte que no es UTF-8 válido o un escape `\\uD800`–`\\uDFFF` sin pareja,
+    en cualquier parte del texto (un valor, una clave, también una clave repetida que pierde), dan `(False, None)`; U1
+    y U3 no se aplican. Se quita un solo BOM inicial (un segundo BOM, o uno después de un blanco, deja un cuerpo que no
+    es JSON). U5 sí: `NaN` no es JSON y con una clave repetida gana la última.
+    """
     texto: str | None = None
     with contextlib.suppress(UnicodeDecodeError):
         texto = cuerpo.decode("utf-8", "strict")
     if texto is None:
         return False, None
-    return leer_json(texto)
+    texto = sin_bom(texto)
+    es_json, valor = _cargar(texto)
+    if not es_json or _tiene_escape_suelto(texto):
+        return False, None
+    return True, valor
+
+
+_ESCAPE: Final = re.compile(r"\\(?:u([0-9a-fA-F]{4})|.)", re.ASCII | re.DOTALL)
+"""Un escape de JSON: `\\uXXXX` (con sus cuatro dígitos) o una barra con otro carácter."""
+
+
+def _tiene_escape_suelto(texto: str) -> bool:
+    """Si un JSON ya leído trae un `\\uD800`–`\\uDFFF` sin pareja. Recorre los escapes en orden: en un JSON válido
+    toda barra está dentro de un texto y abre un escape, así que `\\\\ud800` (la barra escapada) no cuenta. Un par
+    es un alto seguido, sin nada en medio, de un bajo."""
+    alto_pendiente_en: int | None = None
+    for escape in _ESCAPE.finditer(texto):
+        hexadecimal = escape.group(1)
+        unidad = -1 if hexadecimal is None else int(hexadecimal, 16)
+        if alto_pendiente_en is not None:
+            if escape.start() == alto_pendiente_en and 0xDC00 <= unidad <= 0xDFFF:
+                alto_pendiente_en = None
+                continue
+            return True
+        if 0xD800 <= unidad <= 0xDBFF:
+            alto_pendiente_en = escape.end()
+        elif 0xDC00 <= unidad <= 0xDFFF:
+            return True
+    return alto_pendiente_en is not None
 
 
 @dataclass(frozen=True, slots=True)

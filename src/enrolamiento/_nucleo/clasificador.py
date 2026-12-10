@@ -23,6 +23,7 @@ from enrolamiento._errores import (
     ErrorDeNegocio,
     ErrorDeTiempoAgotado,
 )
+from enrolamiento._nucleo.blanco import BLANCO, recortar
 from enrolamiento._nucleo.json_ import leer_json
 from enrolamiento._nucleo.utf8 import decodificar, es_objeto, texto_sin_surrogates
 
@@ -37,10 +38,6 @@ __all__ = [
     "minusculas_ascii",
     "recortar",
 ]
-
-BLANCO: Final = " \t\n\r\v\f\x00\u00a0\ufeff"
-"""El blanco de la guía 5, y ningún otro carácter: el espacio, `\\t`, `\\n`, `\\r`, `\\v`, `\\f`, NUL, el espacio duro
-(U+00A0) y el BOM (U+FEFF). Vale en la detección de HTML y en todo recorte de la clasificación. U+2003 no es blanco."""
 
 MENSAJE_SIN_TEXTO: Final = "La API respondió con un error sin mensaje."
 MENSAJE_LIMITE: Final = "Se excedió el número de pedidos permitido."
@@ -88,12 +85,6 @@ segunda prueba un largo fijo en cada posición.
 """
 
 _MAYUSCULAS_ASCII: Final = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
-
-
-def recortar(texto: str) -> str:
-    """`texto` sin el blanco de la guía (`BLANCO`) al comienzo ni al final. Nunca el `strip()` sin argumentos, que
-    quita blanco Unicode (U+2003)."""
-    return texto.strip(BLANCO)
 
 
 def minusculas_ascii(texto: str) -> str:
