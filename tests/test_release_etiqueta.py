@@ -114,15 +114,15 @@ class GitHub:
 
 def test_crea_la_etiqueta_anotada_sobre_el_commit() -> None:
     gh = GitHub()
-    assert et.crear(gh.api(), "v0.1.0", COMMIT, "enrolamiento 0.1.0") == "creada"
+    assert et.crear(gh.api(), "v4.5.6", COMMIT, "enrolamiento 4.5.6") == "creada"
     assert [(m, r) for m, r, _ in gh.llamadas] == [
-        ("GET", "git/ref/tags/v0.1.0"),
+        ("GET", "git/ref/tags/v4.5.6"),
         ("POST", "git/tags"),
         ("POST", "git/refs"),
     ]
-    assert gh.llamadas[1][2] == {"tag": "v0.1.0", "message": "enrolamiento 0.1.0", "object": COMMIT, "type": "commit"}
-    assert et.commit_de_la_etiqueta(gh.api(), "v0.1.0") == COMMIT
-    assert gh.registro == [f"v0.1.0 -> {COMMIT}"]
+    assert gh.llamadas[1][2] == {"tag": "v4.5.6", "message": "enrolamiento 4.5.6", "object": COMMIT, "type": "commit"}
+    assert et.commit_de_la_etiqueta(gh.api(), "v4.5.6") == COMMIT
+    assert gh.registro == [f"v4.5.6 -> {COMMIT}"]
     cabeceras = gh.cabeceras[1]
     assert cabeceras["Authorization"] == "Bearer TOKEN-DE-PRUEBA"
     assert cabeceras["X-GitHub-Api-Version"] == "2022-11-28"
@@ -131,61 +131,61 @@ def test_crea_la_etiqueta_anotada_sobre_el_commit() -> None:
 
 def test_si_ya_existe_sobre_el_mismo_commit_la_deja() -> None:
     gh = GitHub()
-    et.crear(gh.api(), "v0.1.0", COMMIT, "m")
+    et.crear(gh.api(), "v4.5.6", COMMIT, "m")
     gh.llamadas.clear()
-    assert et.crear(gh.api(), "v0.1.0", COMMIT, "m") == "ya-existia"
+    assert et.crear(gh.api(), "v4.5.6", COMMIT, "m") == "ya-existia"
     assert [m for m, _, _ in gh.llamadas] == ["GET", "GET"]  # la referencia y el objeto anotado
 
 
 def test_una_etiqueta_liviana_sobre_el_mismo_commit_tambien_sirve() -> None:
     gh = GitHub()
-    gh.refs["v0.1.0"] = ("commit", COMMIT)
-    assert et.crear(gh.api(), "v0.1.0", COMMIT, "m") == "ya-existia"
+    gh.refs["v4.5.6"] = ("commit", COMMIT)
+    assert et.crear(gh.api(), "v4.5.6", COMMIT, "m") == "ya-existia"
 
 
 def test_si_existe_sobre_otro_commit_falla_y_no_la_mueve() -> None:
     gh = GitHub()
-    et.crear(gh.api(), "v0.1.0", OTRO, "m")
+    et.crear(gh.api(), "v4.5.6", OTRO, "m")
     antes = dict(gh.refs)
     with pytest.raises(et.ErrorDeEtiqueta, match=f"ya existe y apunta a {OTRO}, no a {COMMIT}: no se mueve"):
-        et.crear(gh.api(), "v0.1.0", COMMIT, "m")
+        et.crear(gh.api(), "v4.5.6", COMMIT, "m")
     assert gh.refs == antes
     assert not [r for m, r, _ in gh.llamadas[3:] if m == "POST"]
 
 
 def test_si_otro_la_crea_entre_medio_sobre_otro_commit_falla() -> None:
     gh = GitHub()
-    gh.ajena = ("v0.1.0", OTRO)
+    gh.ajena = ("v4.5.6", OTRO)
     with pytest.raises(et.ErrorDeEtiqueta, match="no se mueve"):
-        et.crear(gh.api(), "v0.1.0", COMMIT, "m")
+        et.crear(gh.api(), "v4.5.6", COMMIT, "m")
 
 
 def test_la_respuesta_perdida_al_crear_la_referencia_se_ve_como_ya_existente() -> None:
     gh = GitHub()
     gh.perder_respuesta.add(("POST", "git/refs"))
-    assert et.crear(gh.api(), "v0.1.0", COMMIT, "m") == "ya-existia"
-    assert et.commit_de_la_etiqueta(gh.api(), "v0.1.0") == COMMIT
+    assert et.crear(gh.api(), "v4.5.6", COMMIT, "m") == "ya-existia"
+    assert et.commit_de_la_etiqueta(gh.api(), "v4.5.6") == COMMIT
     assert gh.esperas == [2.0]
 
 
 def test_reintenta_la_red_429_y_5xx() -> None:
     gh = GitHub()
     gh.fallas = [
-        ("GET", "git/ref/tags/v0.1.0", 502),
+        ("GET", "git/ref/tags/v4.5.6", 502),
         ("POST", "git/tags", 429),
         ("POST", "git/tags", OSError("red")),
         ("POST", "git/refs", 500),
     ]
-    assert et.crear(gh.api(), "v0.1.0", COMMIT, "m") == "creada"
+    assert et.crear(gh.api(), "v4.5.6", COMMIT, "m") == "creada"
     assert gh.esperas == [2.0, 2.0, 4.0, 2.0]
     assert len(gh.registro) == 5
 
 
 def test_se_rinde_despues_de_cinco_intentos() -> None:
     gh = GitHub()
-    gh.fallas = [("GET", "git/ref/tags/v0.1.0", 503)] * 5
+    gh.fallas = [("GET", "git/ref/tags/v4.5.6", 503)] * 5
     with pytest.raises(et.ErrorDeEtiqueta, match="no contestó después de 5 intentos"):
-        et.crear(gh.api(), "v0.1.0", COMMIT, "m")
+        et.crear(gh.api(), "v4.5.6", COMMIT, "m")
     assert gh.esperas == [2.0, 4.0, 8.0, 16.0]
 
 
@@ -195,44 +195,44 @@ def test_un_4xx_no_se_reintenta_y_falla(ruta: str, status: int) -> None:
     # Un 422 de la referencia sin que la etiqueta exista: no es la respuesta perdida.
     gh.fallas = [("POST", ruta, status)]
     with pytest.raises(et.ErrorDeEtiqueta, match=f"HTTP {status}"):
-        et.crear(gh.api(), "v0.1.0", COMMIT, "m")
+        et.crear(gh.api(), "v4.5.6", COMMIT, "m")
     assert gh.esperas == []
 
 
 def test_no_lee_una_etiqueta_que_la_api_no_deja_leer() -> None:
     gh = GitHub()
-    gh.fallas = [("GET", "git/ref/tags/v0.1.0", 403)]
-    with pytest.raises(et.ErrorDeEtiqueta, match=r"no se pudo leer v0\.1\.0"):
-        et.crear(gh.api(), "v0.1.0", COMMIT, "m")
+    gh.fallas = [("GET", "git/ref/tags/v4.5.6", 403)]
+    with pytest.raises(et.ErrorDeEtiqueta, match=r"no se pudo leer v4\.5\.6"):
+        et.crear(gh.api(), "v4.5.6", COMMIT, "m")
 
 
 def test_una_etiqueta_que_apunta_a_un_arbol_falla() -> None:
     gh = GitHub()
-    gh.refs["v0.1.0"] = ("tree", COMMIT)
+    gh.refs["v4.5.6"] = ("tree", COMMIT)
     with pytest.raises(et.ErrorDeEtiqueta, match="no apunta a un commit"):
-        et.comprobar(gh.api(), "v0.1.0", COMMIT)
+        et.comprobar(gh.api(), "v4.5.6", COMMIT)
 
 
 def test_un_objeto_anotado_que_no_se_puede_leer_falla() -> None:
     gh = GitHub()
-    et.crear(gh.api(), "v0.1.0", COMMIT, "m")
-    sha = gh.refs["v0.1.0"][1]
+    et.crear(gh.api(), "v4.5.6", COMMIT, "m")
+    sha = gh.refs["v4.5.6"][1]
     gh.fallas = [("GET", f"git/tags/{sha}", 404)]
     with pytest.raises(et.ErrorDeEtiqueta, match="no se pudo leer el objeto"):
-        et.comprobar(gh.api(), "v0.1.0", COMMIT)
+        et.comprobar(gh.api(), "v4.5.6", COMMIT)
 
 
 def test_comprobar() -> None:
     gh = GitHub()
     with pytest.raises(et.ErrorDeEtiqueta, match="no existe"):
-        et.comprobar(gh.api(), "v0.1.0", COMMIT)
-    et.crear(gh.api(), "v0.1.0", COMMIT, "m")
-    et.comprobar(gh.api(), "v0.1.0", COMMIT)
+        et.comprobar(gh.api(), "v4.5.6", COMMIT)
+    et.crear(gh.api(), "v4.5.6", COMMIT, "m")
+    et.comprobar(gh.api(), "v4.5.6", COMMIT)
     with pytest.raises(et.ErrorDeEtiqueta, match=f"apunta a {COMMIT}, no a {OTRO}"):
-        et.comprobar(gh.api(), "v0.1.0", OTRO)
+        et.comprobar(gh.api(), "v4.5.6", OTRO)
 
 
-@pytest.mark.parametrize(("etiqueta", "commit"), [("0.1.0", COMMIT), ("v0.1.0 x", COMMIT), ("v0.1.0", "main")])
+@pytest.mark.parametrize(("etiqueta", "commit"), [("4.5.6", COMMIT), ("v4.5.6 x", COMMIT), ("v4.5.6", "main")])
 def test_rechaza_nombres_y_commits_mal_formados_sin_llamar(etiqueta: str, commit: str) -> None:
     gh = GitHub()
     with pytest.raises(ValueError, match="tiene que"):
@@ -265,7 +265,7 @@ def test_un_borrado_rechazado_falla() -> None:
 
 
 @pytest.mark.parametrize(
-    "etiqueta", ["v0.1.0", "v0.0.0-prueba.0", "v0.0.0-prueba.1x", "v0.0.0-prueba.", "v1.0.0-prueba.1"]
+    "etiqueta", ["v4.5.6", "v0.0.0-prueba.0", "v0.0.0-prueba.1x", "v0.0.0-prueba.", "v1.0.0-prueba.1"]
 )
 def test_borrar_rechaza_lo_que_no_es_de_prueba_sin_llamar(etiqueta: str) -> None:
     gh = GitHub()
@@ -296,15 +296,15 @@ def test_principal_crea_comprueba_y_borra(capsys: pytest.CaptureFixture[str]) ->
     assert "etiqueta: " in capsys.readouterr().err
     assert et.principal(["borrar", etiqueta], {}, api) == 0
     assert et.principal(["existe", etiqueta, COMMIT], {}, api) == 1
-    assert et.principal(["crear", "v0.1.0", "main", "m"], {}, api) == 2
+    assert et.principal(["crear", "v4.5.6", "main", "m"], {}, api) == 2
 
 
 @pytest.mark.parametrize(
     ("argumentos", "entorno"),
     [
         ([], {"GH_TOKEN": "t", "GITHUB_REPOSITORY": "a/b"}),
-        (["crear", "v0.1.0", COMMIT], {"GH_TOKEN": "t", "GITHUB_REPOSITORY": "a/b"}),
-        (["mover", "v0.1.0"], {"GH_TOKEN": "t", "GITHUB_REPOSITORY": "a/b"}),
+        (["crear", "v4.5.6", COMMIT], {"GH_TOKEN": "t", "GITHUB_REPOSITORY": "a/b"}),
+        (["mover", "v4.5.6"], {"GH_TOKEN": "t", "GITHUB_REPOSITORY": "a/b"}),
         (["borrar", "v0.0.0-prueba.1"], {"GITHUB_REPOSITORY": "a/b"}),
         (["borrar", "v0.0.0-prueba.1"], {"GH_TOKEN": "t", "GITHUB_REPOSITORY": "a"}),
         (["borrar", "v0.0.0-prueba.1"], {"GH_TOKEN": "t", "GITHUB_REPOSITORY": "a/b/c"}),
@@ -334,7 +334,7 @@ def test_la_linea_de_comandos_sin_token_sale_con_2() -> None:
 def test_la_linea_de_comandos_rechaza_sin_red_lo_que_no_es_de_prueba() -> None:
     entorno = {**os.environ, "GH_TOKEN": "t", "GITHUB_REPOSITORY": "a/b", "GITHUB_API_URL": "https://127.0.0.1:9"}
     resultado = subprocess.run(
-        [sys.executable, "-X", "utf8", "-I", str(SCRIPT), "borrar", "v0.1.0"],
+        [sys.executable, "-X", "utf8", "-I", str(SCRIPT), "borrar", "v4.5.6"],
         capture_output=True,
         text=True,
         check=False,
