@@ -279,6 +279,46 @@ def test_la_variante_estricta_rechaza_bytes_que_no_son_utf8() -> None:
     assert leer_json_utf8_estricto('{"a":"ñ"}'.encode()) == (True, {"a": "ñ"})
     assert leer_json_utf8_estricto(b'{"a":"\xf1"}') == (False, None)
     assert leer_json_utf8_estricto(b"\xed\xa0\x80") == (False, None)
-    assert leer_json_utf8_estricto(b"\xef\xbb\xbf{}") == (False, None)
-    assert leer_json_utf8_estricto(rb'"\ud800"') == (True, "\ufffd")
     assert leer_json_utf8_estricto(b"NaN") == (False, None)
+    assert leer_json_utf8_estricto(b'{"a":NaN}') == (False, None)
+    assert leer_json_utf8_estricto(b'{"a":{"b":1},"a":{"c":2}}') == (True, {"a": {"c": 2}})
+
+
+def test_la_variante_estricta_quita_un_solo_bom() -> None:
+    assert leer_json_utf8_estricto(b"\xef\xbb\xbf{}") == (True, {})
+    assert leer_json_utf8_estricto(b"\xef\xbb\xbf\xef\xbb\xbf{}") == (False, None)
+    assert leer_json_utf8_estricto(b" \xef\xbb\xbf{}") == (False, None)
+    assert leer_json_utf8_estricto(b"\xef\xbb{}") == (False, None)
+
+
+@pytest.mark.parametrize(
+    "cuerpo",
+    [
+        rb'"\ud800"',
+        rb'"a\udc00b"',
+        rb'"\udc00\ud800"',
+        rb'"ab\ud800"',
+        rb'"\ud800\\udc00"',
+        rb'"\ud800\n"',
+        rb'"\ud800x\udc00"',
+        rb'"\uD800\uD800\uDC00"',
+        rb'{"\ud800":1}',
+        rb'{"a":"\ud800","a":"x"}',
+        rb'{"a":["\udfff"],"a":1}',
+    ],
+)
+def test_la_variante_estricta_rechaza_un_surrogate_escapado_sin_pareja(cuerpo: bytes) -> None:
+    assert leer_json_utf8_estricto(cuerpo) == (False, None)
+
+
+@pytest.mark.parametrize(
+    ("cuerpo", "valor"),
+    [
+        (rb'"\ud83d\ude00 \uD83D\uDE00"', "\U0001f600 \U0001f600"),
+        (rb'"\\ud800"', "\\ud800"),
+        (rb'{"\\udc00":"\\\\"}', {"\\udc00": "\\\\"}),
+        (rb'"\u0041\"\\"', 'A"\\'),
+    ],
+)
+def test_la_variante_estricta_acepta_pares_y_barras_escapadas(cuerpo: bytes, valor: object) -> None:
+    assert leer_json_utf8_estricto(cuerpo) == (True, valor)

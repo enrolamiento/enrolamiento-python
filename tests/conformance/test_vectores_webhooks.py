@@ -1,87 +1,32 @@
 """`vectors/webhooks.json` de sdk-conformance (guía 7), por la API pública.
 
-Los vectores se leen de la carpeta que diga `ENROLAMIENTO_VECTORES`. Si la variable falta, la carpeta no tiene
-`webhooks.json` o el archivo trae una forma que este ejecutor no conoce, la prueba **falla**: no se saltea.
+Los vectores se leen con `vectores.py`, de la carpeta que diga `ENROLAMIENTO_VECTORES`. Si la variable falta, la
+carpeta no tiene `webhooks.json` o el archivo trae una forma que este ejecutor no conoce, la prueba **falla**: no se
+saltea. Desde `vectors-v4`: la firma sobre los bytes crudos con BOM, lo mal formado rechazado y la fecha del calendario.
 """
 
 from __future__ import annotations
 
 import base64
 import binascii
-import json
-import os
-from pathlib import Path
 from typing import cast
 
 import pytest
+from vectores import Caso, cargar
 
 from enrolamiento import ErrorDeFirma, webhooks
 
-# TODO(integración): usar tests/conformance/vectores.py cuando exista; este lector mínimo es solo para webhooks.
-_VERSION = 1
-_CLAVES_DEL_CASO = {"nombre", "entrada", "esperado"}
-_CLAVES_DE_ENTRADA = {"cuerpoBase64", "cabeceras", "secreto", "ahora", "toleranciaMs"}
-_CLAVES_DE_ENTRADA_OBLIGATORIAS = {"cuerpoBase64", "cabeceras", "secreto", "ahora"}
-_CLAVES_DE_ESPERADO = {"valido", "evento", "error"}
+_CASOS = cargar("webhooks")
 
 
-class VectorInvalido(Exception):
-    pass
+def test_hay_casos() -> None:
+    assert len(_CASOS) > 30
 
 
-def _leer_casos() -> list[dict[str, object]]:
-    carpeta = os.environ.get("ENROLAMIENTO_VECTORES")
-    if not carpeta:
-        raise VectorInvalido("Falta ENROLAMIENTO_VECTORES: la carpeta `vectors` de sdk-conformance.")
-    archivo = Path(carpeta) / "webhooks.json"
-    if not archivo.is_file():
-        raise VectorInvalido(f"No está {archivo}.")
-    datos = json.loads(archivo.read_text(encoding="utf-8"))
-    if not isinstance(datos, dict) or set(cast("dict[str, object]", datos)) != {"version", "casos"}:
-        raise VectorInvalido("webhooks.json no tiene la forma { version, casos }.")
-    datos = cast("dict[str, object]", datos)
-    if type(datos["version"]) is not int or datos["version"] != _VERSION:
-        raise VectorInvalido(f"webhooks.json trae la versión {datos['version']!r}; este ejecutor conoce la {_VERSION}.")
-    casos = datos["casos"]
-    if not isinstance(casos, list) or not casos:
-        raise VectorInvalido("webhooks.json no trae casos.")
-    for caso in cast("list[object]", casos):
-        _validar_caso(caso)
-    return cast("list[dict[str, object]]", casos)
-
-
-def _validar_caso(caso: object) -> None:
-    if not isinstance(caso, dict):
-        raise VectorInvalido("Un caso no es un objeto.")
-    caso = cast("dict[str, object]", caso)
-    nombre = caso.get("nombre")
-    if set(caso) != _CLAVES_DEL_CASO or not isinstance(nombre, str):
-        raise VectorInvalido(f"Caso con claves desconocidas o faltantes: {sorted(caso)}.")
-    entrada, esperado = caso["entrada"], caso["esperado"]
-    if not isinstance(entrada, dict) or not isinstance(esperado, dict):
-        raise VectorInvalido(f"{nombre}: `entrada` y `esperado` deben ser objetos.")
-    claves_entrada = set(cast("dict[str, object]", entrada))
-    if not claves_entrada <= _CLAVES_DE_ENTRADA or not claves_entrada >= _CLAVES_DE_ENTRADA_OBLIGATORIAS:
-        raise VectorInvalido(f"{nombre}: claves de `entrada` desconocidas o faltantes: {sorted(claves_entrada)}.")
-    claves_esperado = set(cast("dict[str, object]", esperado))
-    if not claves_esperado <= _CLAVES_DE_ESPERADO or "valido" not in claves_esperado:
-        raise VectorInvalido(f"{nombre}: claves de `esperado` desconocidas: {sorted(claves_esperado)}.")
-
-
-def _parametros() -> list[object]:
-    try:
-        casos = _leer_casos()
-    except (VectorInvalido, OSError, ValueError) as error:
-        return [pytest.param(str(error), id="vectores-ilegibles")]
-    return [pytest.param(caso, id=cast("str", caso["nombre"])) for caso in casos]
-
-
-@pytest.mark.parametrize("caso", _parametros())
-def test_el_vector(caso: dict[str, object] | str) -> None:
-    if isinstance(caso, str):
-        pytest.fail(caso)
-    entrada = cast("dict[str, object]", caso["entrada"])
-    esperado = cast("dict[str, object]", caso["esperado"])
+@pytest.mark.parametrize("caso", _CASOS, ids=[c.nombre for c in _CASOS])
+def test_el_vector(caso: Caso) -> None:
+    entrada = caso.entrada
+    esperado = caso.esperado
     try:
         cuerpo = base64.b64decode(cast("str", entrada["cuerpoBase64"]), validate=True)
     except binascii.Error:

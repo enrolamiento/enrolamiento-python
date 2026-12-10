@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from urllib.parse import quote
 
+from enrolamiento._nucleo.blanco import recortar
+
 __all__ = [
     "EnrolamientoError",
     "ErrorDeApi",
@@ -24,7 +26,6 @@ __all__ = [
 
 _GUIA_DE_ERRORES = "https://developers.enrolamiento.cl/docs/errores-y-reintentos/"
 _MENSAJE_POR_OMISION = "La API respondió con un error sin mensaje."
-_BLANCO_DE_LA_GUIA = " \t\n\r\v\f"
 
 
 class EnrolamientoError(Exception):
@@ -84,7 +85,7 @@ class ErrorDeApi(EnrolamientoError):
         cabeceras: Mapping[str, str],
         cuerpo: str,
     ) -> None:
-        if mensaje.strip(_BLANCO_DE_LA_GUIA) == "":
+        if recortar(mensaje) == "":
             mensaje = _MENSAJE_POR_OMISION
         con_codigo = "" if codigo is None else " " + codigo + ("" if subcodigo is None else ":" + subcodigo)
         super().__init__(f"{operacion} (HTTP {status}){con_codigo}: {mensaje}")

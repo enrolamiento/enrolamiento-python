@@ -1,9 +1,13 @@
 """Lee los vectores de `sdk-conformance` desde la carpeta de la variable `ENROLAMIENTO_VECTORES` (README de
 sdk-conformance, «Cómo se leen los vectores»).
 
-Entiende el formato 1 de todos los archivos, el formato 2 de `errores.json` y `reintentos.json` (`cuerpoBase64`,
-`esperado.datos`) y el corpus de UTF-8. Rechaza una `version` que no conoce y toda clave que no conoce: un ejecutor
-que ignorara `cuerpoBase64` correría el caso con el cuerpo vacío y pasaría sin probar nada.
+Entiende los formatos de `vectors-v4`: el 1 de `webhooks.json` y `ambiente.json`, el 2 de `errores.json`
+(`cuerpoBase64`), el 2 de `parametros.json` (`opcionesDelCliente` y `opcionesDeLlamada` con `cabeceras`,
+`queryCodificada`, `userAgentDelIntegrador`), el 3 de `reintentos.json` (`cuerpoBase64`, `datos`, `sinDatos`) y el
+corpus de UTF-8. Los formatos anteriores de esos archivos no: un ejecutor de v4 corre los vectores de v4.
+
+Rechaza una `version` que no conoce y toda clave que no conoce: un ejecutor que ignorara `cuerpoBase64` correría el
+caso con el cuerpo vacío y pasaría sin probar nada.
 
 Sin la variable, o con la carpeta vacía, lanza `VectoresInvalidos`: las pruebas de conformidad fallan, nunca se
 saltan.
@@ -42,9 +46,9 @@ VARIABLE: Final = "ENROLAMIENTO_VECTORES"
 VERSIONES_CONOCIDAS: Final[Mapping[str, tuple[int, ...]]] = {
     "webhooks": (1,),
     "ambiente": (1,),
-    "parametros": (1,),
-    "errores": (1, 2),
-    "reintentos": (1, 2),
+    "parametros": (2,),
+    "errores": (2,),
+    "reintentos": (3,),
 }
 VERSIONES_DEL_CORPUS: Final = (1,)
 
@@ -115,7 +119,7 @@ def casos_de(archivo: str, contenido: object) -> list[Caso]:
     lista = datos["casos"]
     if not isinstance(lista, list) or not lista:
         raise VectoresInvalidos(f"{donde}: «casos» no es una lista con al menos un caso.")
-    casos = [_caso(archivo, version, caso, i) for i, caso in enumerate(cast("list[object]", lista))]
+    casos = [_caso(archivo, caso, i) for i, caso in enumerate(cast("list[object]", lista))]
     nombres = [c.nombre for c in casos]
     if len(set(nombres)) != len(nombres):
         raise VectoresInvalidos(f"{donde}: hay casos con el mismo nombre.")
@@ -224,7 +228,7 @@ def _operacion(o: dict[str, object]) -> Operacion:
     )
 
 
-def _caso(archivo: str, version: int, crudo: object, indice: int) -> Caso:
+def _caso(archivo: str, crudo: object, indice: int) -> Caso:  # noqa: PLR0912 — una rama por archivo
     nombre_crudo = crudo.get("nombre") if es_objeto(crudo) else None
     nombre = nombre_crudo if isinstance(nombre_crudo, str) else f"#{indice + 1}"
     donde = f"{archivo}.json, caso «{nombre}»"
@@ -242,16 +246,28 @@ def _caso(archivo: str, version: int, crudo: object, indice: int) -> Caso:
             f"{donde}, esperado", esperado_crudo, ("valido", "evento") if valido else ("valido", "error")
         )
     elif archivo in ("ambiente", "parametros"):
-        entrada = _claves(f"{donde}, entrada", caso["entrada"], (*_LLAMADA, "ambienteDelCliente"))
+        v2 = archivo == "parametros"
+        entrada = _claves(
+            f"{donde}, entrada",
+            caso["entrada"],
+            (*_LLAMADA, "ambienteDelCliente"),
+            ("opcionesDelCliente", "opcionesDeLlamada") if v2 else (),
+        )
+        for clave in ("opcionesDelCliente", "opcionesDeLlamada"):
+            if clave in entrada:
+                _opciones_con_cabeceras(f"{donde}, {clave}", entrada[clave])
         if esperado_dict.get("envia") is True:
             esperado = _claves(
-                f"{donde}, esperado", esperado_crudo, ("envia", "metodoHttp", "ruta", "query", "cuerpo"), ("cabeceras",)
+                f"{donde}, esperado",
+                esperado_crudo,
+                ("envia", "metodoHttp", "ruta", "query", "cuerpo"),
+                ("cabeceras", "queryCodificada", "userAgentDelIntegrador") if v2 else ("cabeceras",),
             )
         else:
             esperado = _claves(f"{donde}, esperado", esperado_crudo, ("envia", "error"), ("sugerencia",))
     elif archivo == "errores":
         entrada = _claves(f"{donde}, entrada", caso["entrada"], (*_LLAMADA, "respuesta"))
-        _respuesta(f"{donde}, respuesta", entrada["respuesta"], version)
+        _respuesta(f"{donde}, respuesta", entrada["respuesta"])
         esperado = _claves(
             f"{donde}, esperado",
             esperado_crudo,
@@ -273,22 +289,39 @@ def _caso(archivo: str, version: int, crudo: object, indice: int) -> Caso:
         if not isinstance(respuestas, list) or not respuestas:
             raise VectoresInvalidos(f"{donde}: «respuestas» no es una lista con al menos una.")
         for i, respuesta in enumerate(cast("list[object]", respuestas)):
-            _respuesta(f"{donde}, respuesta {i + 1}", respuesta, version)
-        opcionales = ("lanza",) if version == 1 else ("lanza", "datos")
-        esperado = _claves(f"{donde}, esperado", esperado_crudo, ("intentos",), opcionales)
+            _respuesta(f"{donde}, respuesta {i + 1}", respuesta)
+        if "opcionesDelCliente" in entrada:
+            _claves(
+                f"{donde}, opcionesDelCliente",
+                entrada["opcionesDelCliente"],
+                (),
+                ("maxReintentos", "esperaMaximaMs", "timeoutMs"),
+            )
+        esperado = _claves(f"{donde}, esperado", esperado_crudo, ("intentos",), ("lanza", "datos", "sinDatos"))
+        if sum(clave in esperado for clave in ("lanza", "datos", "sinDatos")) > 1:
+            raise VectoresInvalidos(f"{donde}: «lanza», «datos» y «sinDatos» se excluyen entre sí.")
+        if "sinDatos" in esperado and esperado["sinDatos"] is not True:
+            raise VectoresInvalidos(f"{donde}: «sinDatos» tiene que ser true.")
     return Caso(nombre=caso["nombre"], entrada=entrada, esperado=esperado)
 
 
-def _respuesta(donde: str, crudo: object, version: int) -> None:
-    """`{"red": true}`, o `status` con `cabeceras` opcionales y el cuerpo: en el formato 2, `cuerpo` o
-    `cuerpoBase64`, exactamente uno; en el formato 1, solo `cuerpo`, opcional."""
+def _opciones_con_cabeceras(donde: str, crudo: object) -> None:
+    """`{"cabeceras": {nombre: texto o null}}`, y nada más (formato 2 de `parametros.json`)."""
+    opciones = _claves(donde, crudo, ("cabeceras",))
+    cabeceras_crudas = opciones["cabeceras"]
+    if not es_objeto(cabeceras_crudas) or not all(
+        valor is None or isinstance(valor, str) for valor in cabeceras_crudas.values()
+    ):
+        raise VectoresInvalidos(f"{donde}: «cabeceras» no es un objeto de nombre a texto o null.")
+
+
+def _respuesta(donde: str, crudo: object) -> None:
+    """`{"red": true}`, o `status` con `cabeceras` opcionales y el cuerpo: `cuerpo` o `cuerpoBase64`, exactamente
+    uno (desde el formato 2 de `errores.json` y `reintentos.json`)."""
     if es_objeto(crudo) and "red" in crudo:
         respuesta = _claves(donde, crudo, ("red",))
         if respuesta["red"] is not True:
             raise VectoresInvalidos(f"{donde}: «red» tiene que ser true.")
-        return
-    if version == 1:
-        _claves(donde, crudo, ("status",), ("cabeceras", "cuerpo"))
         return
     respuesta = _claves(donde, crudo, ("status",), ("cabeceras", "cuerpo", "cuerpoBase64"))
     if ("cuerpo" in respuesta) == ("cuerpoBase64" in respuesta):

@@ -1,34 +1,18 @@
-"""`vectors/errores.json` (guía 5): la respuesta simulada da el error de la clase, la jerarquía y los campos
-esperados. El cuerpo del error no se compara (README de sdk-conformance).
-
-Mientras el cliente no exista, el caso recorre el mismo camino que recorrerá el cliente con `max_reintentos=0`: un 2xx
-se lee con `leer_cuerpo_2xx` (y su «2xx no JSON» es el error), y lo demás se clasifica.
-"""
+"""`vectors/errores.json` (guía 5), por la API pública: el transporte simulado devuelve la respuesta, la llamada va con
+`max_reintentos=0` y lanza el error de la clase, la jerarquía y los campos esperados. El cuerpo del error no se compara
+(README de sdk-conformance). Un 2xx también es un caso de error si su cuerpo no es JSON."""
 
 from __future__ import annotations
 
 from typing import cast
 
 import pytest
-from vectores import Caso, cabeceras, cargar, cuerpo
+from llamada import llamar, respuesta_simulada
+from vectores import Caso, cargar
 
 from enrolamiento import EnrolamientoError, ErrorDeApi
-from enrolamiento._nucleo.clasificador import clasificar, error_2xx_no_json
-from enrolamiento._nucleo.json_ import leer_cuerpo_2xx
 
 _CASOS = cargar("errores")
-
-
-def _error_de(operacion: str, respuesta: dict[str, object]) -> ErrorDeApi | None:
-    status = cast("int", respuesta["status"])
-    if 200 <= status <= 299:
-        lectura = leer_cuerpo_2xx(cuerpo(respuesta))
-        if lectura.tipo != "no_json":
-            return None
-        return error_2xx_no_json(
-            operacion=operacion, status=status, cabeceras=cabeceras(respuesta), texto=lectura.texto
-        )
-    return clasificar(operacion=operacion, status=status, cabeceras=cabeceras(respuesta), cuerpo=cuerpo(respuesta))
 
 
 def _jerarquia(error: BaseException) -> list[str]:
@@ -46,10 +30,13 @@ def test_hay_casos() -> None:
 
 @pytest.mark.parametrize("caso", _CASOS, ids=[c.nombre for c in _CASOS])
 def test_error(caso: Caso) -> None:
-    error = _error_de(cast("str", caso.entrada["operacion"]), cast("dict[str, object]", caso.entrada["respuesta"]))
+    respuesta = respuesta_simulada(cast("dict[str, object]", caso.entrada["respuesta"]))
+    resultado = llamar(caso.entrada, [respuesta], ambiente=0, opciones_de_llamada={"max_reintentos": 0})
+    error = resultado.error
     esperado = caso.esperado
 
-    assert error is not None, "No lanzó un ErrorDeApi."
+    assert len(resultado.pedidos) == 1
+    assert isinstance(error, ErrorDeApi), f"No lanzó un ErrorDeApi: {error!r}"
     assert type(error).__name__ == esperado["clase"]
     assert _jerarquia(error) == esperado["jerarquia"]
     assert error.status == esperado["status"]

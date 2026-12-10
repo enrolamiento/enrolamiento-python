@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import json
 import re
 import time
 from collections.abc import Iterable
@@ -29,6 +28,7 @@ from typing import Protocol, cast
 
 from enrolamiento._errores import ErrorDeConfiguracion, ErrorDeFirma
 from enrolamiento._nucleo import entorno
+from enrolamiento._nucleo.json_ import leer_json_utf8_estricto
 
 __all__ = ["CabecerasDeWebhook", "firmar", "verificar"]
 
@@ -326,61 +326,10 @@ def _dias_desde_1970(anio: int, mes: int, dia: int) -> int:
 
 
 def _leer_evento(cuerpo: bytes) -> dict[str, object]:
-    valido, evento = _leer_json_de_webhook(cuerpo)
+    valido, evento = leer_json_utf8_estricto(cuerpo)
     if not valido:
         raise ErrorDeFirma("El cuerpo verificado no es JSON en UTF-8 válido.")
     if not isinstance(evento, dict) or not isinstance(cast("dict[str, object]", evento).get("evento"), str):
         raise ErrorDeFirma("El cuerpo verificado no es un evento: no es un objeto JSON con `evento` de texto.")
     # Un `evento` desconocido se devuelve igual: un evento nuevo de la API no debe romper a un SDK anterior.
     return cast("dict[str, object]", evento)
-
-
-class _ConstanteNoJson(Exception):
-    """`NaN`, `Infinity` o `-Infinity`: no son JSON (U5)."""
-
-
-def _rechazar_constante(_nombre: str) -> object:
-    raise _ConstanteNoJson
-
-
-# TODO(integración): usar _nucleo.json_ (U1 a U5) cuando exista. Ojo: en un webhook lo mal formado invalida el cuerpo,
-# no se reemplaza por U+FFFD como en una respuesta de la API: un byte que no es UTF-8 o un surrogate escapado sin pareja
-# hacen que el cuerpo no sea válido.
-def _leer_json_de_webhook(cuerpo: bytes) -> tuple[bool, object]:
-    """Lee el cuerpo ya verificado: `(True, valor)` si es JSON válido, `(False, None)` si no.
-
-    UTF-8 estricto (nunca se le pasan bytes a `json.loads`, que detecta UTF-16 por su cuenta); se quita un solo BOM
-    inicial (U2: un segundo BOM queda y el cuerpo no es JSON); `NaN` e `Infinity` no son JSON y con una clave repetida
-    gana la última (U5); un surrogate escapado sin pareja, en una clave o en un texto, invalida el cuerpo (U3).
-    """
-    try:
-        texto = cuerpo.decode("utf-8")
-    except UnicodeDecodeError:
-        return False, None
-    if texto.startswith("﻿"):
-        texto = texto[1:]
-    try:
-        valor: object = json.loads(texto, parse_constant=_rechazar_constante)
-    except (ValueError, RecursionError, _ConstanteNoJson):
-        return False, None
-    if _tiene_surrogate_suelto(valor):
-        return False, None
-    return True, valor
-
-
-def _tiene_surrogate_suelto(valor: object) -> bool:
-    """Recorre claves y valores sin recursión: `json.loads` deja los `\\uD800` sin pareja como surrogates sueltos."""
-    pendientes: list[object] = [valor]
-    while pendientes:
-        actual = pendientes.pop()
-        if isinstance(actual, str):
-            if _SURROGATE.search(actual) is not None:
-                return True
-        elif isinstance(actual, dict):
-            for clave, interior in cast("dict[str, object]", actual).items():
-                if _SURROGATE.search(clave) is not None:
-                    return True
-                pendientes.append(interior)
-        elif isinstance(actual, list):
-            pendientes.extend(cast("list[object]", actual))
-    return False
