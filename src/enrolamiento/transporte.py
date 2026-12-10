@@ -32,9 +32,7 @@ class FallaDeRed(Exception):
     certificado del servidor: el SDK lo explica en el mensaje.
     """
 
-    def __init__(
-        self, *, tiempo_agotado: bool, pudo_enviarse: bool, motivo: Literal["tls"] | None = None
-    ) -> None:
+    def __init__(self, *, tiempo_agotado: bool, pudo_enviarse: bool, motivo: Literal["tls"] | None = None) -> None:
         super().__init__("falla de red")
         self.tiempo_agotado = tiempo_agotado
         self.pudo_enviarse = pudo_enviarse

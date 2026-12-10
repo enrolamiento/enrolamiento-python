@@ -93,6 +93,8 @@ jobs:
         run: uv run python -VV
       - name: Lint (ruff)
         run: uv run ruff check --output-format=github
+      - name: Format (ruff)
+        run: uv run ruff format --check
       - name: Types (mypy)
         run: uv run mypy
       - name: Types (pyright)

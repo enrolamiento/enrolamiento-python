@@ -258,9 +258,9 @@ def test_ninguna_otra_ruta_versionada_lleva_la_version() -> None:
     """
     if not (RAIZ / ".git").exists() or shutil.which("git") is None:
         pytest.skip("fuera de un repositorio git (por ejemplo, desde el sdist)")
-    listado = subprocess.run(
-        ["git", "-C", str(RAIZ), "ls-files", "-z"], capture_output=True, check=True
-    ).stdout.decode("utf-8")
+    listado = subprocess.run(["git", "-C", str(RAIZ), "ls-files", "-z"], capture_output=True, check=True).stdout.decode(
+        "utf-8"
+    )
     rutas = [r for r in listado.split("\0") if r]
     assert VERSION_PY in rutas
     patron = re.compile(r"(?<![0-9.])" + re.escape(VERSION) + r"(?![0-9.])(?!-prueba\.)", re.ASCII)

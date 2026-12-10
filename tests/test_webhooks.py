@@ -699,9 +699,7 @@ def _errores_con_el_secreto() -> list[EnrolamientoError]:
             ahora=AHORA,
         ),
         lambda: webhooks.verificar(CUERPO, firmadas(CUERPO, secreto=SECRETO_UNICO), secreto=SECRETO_UNICO),
-        lambda: webhooks.verificar(
-            cast("bytes", {}), CABECERAS, secreto=SECRETO_UNICO, ahora=AHORA
-        ),
+        lambda: webhooks.verificar(cast("bytes", {}), CABECERAS, secreto=SECRETO_UNICO, ahora=AHORA),
         lambda: webhooks.verificar(CUERPO, CABECERAS, secreto=SECRETO_UNICO + "\ud800", ahora=AHORA),
         lambda: webhooks.verificar(CUERPO, CABECERAS, secreto=SECRETO_UNICO, tolerancia_ms=-1),
         lambda: webhooks.verificar("\ud800", CABECERAS, secreto=SECRETO_UNICO, ahora=AHORA),
