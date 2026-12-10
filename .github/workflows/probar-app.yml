@@ -1,0 +1,100 @@
+name: Check the release App
+
+# Prueba la GitHub App de etiquetas sin publicar nada: recorre el camino del job `release` de release.yml que toca a la
+# App, completo. Pide un token de instalación como ese job (la misma acción, fijada al mismo commit, con las mismas
+# entradas), comprueba que alcanza solo a este repositorio, crea con él la etiqueta anotada `v0.0.0-prueba.<corrida>`
+# sobre el commit de `main` con el mismo script (tools/release/etiqueta.py), comprueba que existe y la borra, aunque
+# algo haya fallado antes. Así prueba también que la regla de etiquetas deja a la App crear y borrar etiquetas `v*`.
+# En este repositorio una etiqueta no publica nada: publica release.yml, con la publicación de confianza de PyPI.
+#
+# Se corre a mano sobre `main` antes de la primera versión, después de rotar la clave y después de cambiar la regla de
+# etiquetas (RELEASING.md, «Rotar la clave de la App»), y espera la aprobación del environment `release`, como una
+# publicación. ci.yml corre solo en `main` y en los pull requests, y además saltea las etiquetas de prueba.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    name: Check the installation token, create and delete a test tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: read # bajar el script de etiquetas
+    env:
+      ETIQUETA: v0.0.0-prueba.${{ github.run_id }}
+    steps:
+      # El environment ya admite solo `main`; esto da un error claro antes de pedir el token.
+      - name: The run is on main
+        run: |
+          if [ "$GITHUB_REF" != 'refs/heads/main' ]; then
+            echo '::error::Corra el flujo sobre main («Use workflow from: main»).'
+            exit 1
+          fi
+      # Solo el script de etiquetas, del commit de la ejecución: nada se instala ni se compila. release.yml lo recibe
+      # en un artifact; acá no hay un job anterior que lo suba.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: tools/release/etiqueta.py
+          sparse-checkout-cone-mode: false
+      - name: The runner has Python 3.11 or newer
+        run: python3 -I -c 'import sys; print(sys.version); sys.exit(sys.version_info < (3, 11))'
+      # Si la App no está instalada en este repositorio o la instalación no tiene `contents: write`, GitHub no emite
+      # el token (422) y el flujo falla acá: que el paso pase ya prueba la clave, la instalación y el permiso.
+      - name: Installation token of the tag App
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          # Solo este repositorio y solo contenido, aunque la App llegue a estar instalada en otro.
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+      # No se mira el campo `permissions` de la respuesta: con un token de instalación, GitHub lo informa todo en
+      # false. El permiso de escritura lo prueba crear la etiqueta.
+      - name: The token reaches only this repository
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          repositorios="$(gh api /installation/repositories --jq '[.repositories[].full_name] | join(" ")')"
+          echo "Repositorios del token: $repositorios"
+          if [ "$repositorios" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::El token tendría que alcanzar solo a $GITHUB_REPOSITORY."
+            exit 1
+          fi
+      - name: Create the test tag
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          python3 -I tools/release/etiqueta.py crear "$ETIQUETA" "$SHA" \
+            'Prueba de la App de etiquetas (probar-app.yml); se borra en la misma corrida.'
+      - name: The test tag exists
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          python3 -I tools/release/etiqueta.py existe "$ETIQUETA" "$SHA"
+          git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$ETIQUETA"
+      # Siempre que hubo token, aunque haya fallado un paso anterior: si la etiqueta no llegó a crearse, no hay nada
+      # que borrar y el paso pasa. El script borra solo etiquetas `v0.0.0-prueba.<número>`.
+      - name: Delete the test tag
+        if: always() && steps.app.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          python3 -I tools/release/etiqueta.py borrar "$ETIQUETA"
+          set +e
+          git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$ETIQUETA"
+          estado=$?
+          set -e
+          if [ "$estado" -ne 2 ]; then
+            echo "::error::$ETIQUETA podría seguir en el repositorio (git ls-remote salió con $estado): revíselo."
+            exit 1
+          fi
+          echo 'La App sirve: su token alcanza solo a este repositorio y crea y borra etiquetas. No quedó nada.'

@@ -1,0 +1,68 @@
+name: Publish drafts
+
+# Publica el borrador de GitHub Release que deja release.yml cuando PyPI ya tiene su versión: para cada borrador
+# `vX.Y.Z` (etiqueta y título), si https://pypi.org/pypi/enrolamiento/json trae `X.Y.Z` con algún archivo en
+# `releases` y la etiqueta existe, `gh release edit --draft=false`; si no, lo deja para la hora siguiente. Sin
+# borradores, termina sin hacer nada ni consultar PyPI. Lo decide tools/release/publicar_borradores.py (pruebas en
+# tests/test_release_notas_y_borradores.py). No crea etiquetas ni ve secretos: solo el GITHUB_TOKEN, que puede editar
+# releases.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+# Cada job pide sus permisos; nada a nivel del flujo.
+permissions: {}
+
+# Una corrida a la vez; la siguiente espera.
+concurrency:
+  group: publicar-borradores
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish drafts already on PyPI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # publicar los borradores (gh release edit)
+    steps:
+      # Solo el script, sin instalar nada: usa la biblioteca estándar del python3 del runner.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/release/publicar_borradores.py
+          sparse-checkout-cone-mode: false
+      # PyPI y las etiquetas se consultan solo si hay borradores: sin ellos, ninguna llamada de más. Un 404 de PyPI es
+      # un proyecto sin versiones todavía: el archivo queda vacío y el script no publica nada.
+      - name: Publish the drafts whose version is on PyPI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,name,isDraft \
+            > "$RUNNER_TEMP/releases.json"
+          if [ "$(jq '[.[] | select(.isDraft)] | length' "$RUNNER_TEMP/releases.json")" -eq 0 ]; then
+            echo 'No hay borradores.'
+            exit 0
+          fi
+          : > "$RUNNER_TEMP/pypi.json"
+          estado="$(curl --silent --show-error --location --retry 3 --retry-delay 5 --max-time 60 \
+            -H 'Accept: application/json' -H 'Cache-Control: no-cache' \
+            --output "$RUNNER_TEMP/pypi.json" --write-out '%{http_code}' \
+            https://pypi.org/pypi/enrolamiento/json || true)"
+          case "$estado" in
+            200) ;;
+            404) : > "$RUNNER_TEMP/pypi.json" ;;
+            *)
+              echo "::error::PyPI no contestó (HTTP $estado): se intenta otra vez en la hora siguiente."
+              exit 1
+              ;;
+          esac
+          git ls-remote --tags --refs "https://github.com/$GITHUB_REPOSITORY.git" > "$RUNNER_TEMP/etiquetas.txt"
+          python3 -I tools/release/publicar_borradores.py \
+            "$RUNNER_TEMP/releases.json" "$RUNNER_TEMP/pypi.json" "$RUNNER_TEMP/etiquetas.txt" \
+            > "$RUNNER_TEMP/publicar.txt"
+          while IFS= read -r etiqueta; do
+            gh release edit "$etiqueta" --repo "$GITHUB_REPOSITORY" --verify-tag --draft=false
+            echo "::notice::Publicado el GitHub Release $etiqueta."
+          done < "$RUNNER_TEMP/publicar.txt"
