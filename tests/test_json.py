@@ -44,8 +44,10 @@ F = "\ufffd"
         ('"ñ\\ud800€\\udc00😀"', f"ñ{F}€{F}😀"),
         (r'{"a\ud800":1}', {f"a{F}": 1}),
         (r'{"\udc00":"\ud800"}', {F: F}),
-        (r'[{"a":["x\ud800",{"b\udfff":"\udc00","c":[[["\ud800"]]]}]},"\udbff",1,null]',
-         [{"a": [f"x{F}", {f"b{F}": F, "c": [[[F]]]}]}, F, 1, None]),
+        (
+            r'[{"a":["x\ud800",{"b\udfff":"\udc00","c":[[["\ud800"]]]}]},"\udbff",1,null]',
+            [{"a": [f"x{F}", {f"b{F}": F, "c": [[[F]]]}]}, F, 1, None],
+        ),
         (r'{"x":0,"\ud800":1,"y":3,"\udfff":2}', {"x": 0, F: 2, "y": 3}),
         (r'{"\ufffd":1,"\ud800":2}', {F: 2}),
         (r'"\u00e9\u0041\ud7ff\ufffd"', f"éA\ud7ff{F}"),
@@ -117,9 +119,14 @@ def test_64_niveles_se_leen_y_lo_que_agota_la_recursion_no_lanza() -> None:
     assert leer_json(sesenta_y_cuatro)[0]
     con_surrogate = '{"a":' * 63 + r'"\ud800"' + "}" * 63
     es_json, valor = leer_json(con_surrogate)
-    assert es_json and not tiene_surrogates(valor)
-    hondo = sys.getrecursionlimit() * 20
-    assert leer_json("[" * hondo + "]" * hondo) == (False, None)
+    assert es_json
+    assert not tiene_surrogates(valor)
+    # Más allá de 64 niveles queda fuera del contrato: según la versión, `json.loads` lo lee o agota la recursión
+    # (`RecursionError`). Nunca lanza, y si no lo lee es «no es JSON».
+    hondo = max(sys.getrecursionlimit() * 20, 200_000)
+    es_json, valor = leer_json("[" * hondo + "]" * hondo)
+    assert es_json or valor is None
+    assert leer_json("[" * hondo) == (False, None)
 
 
 # El cuerpo de un 2xx, en el orden de U2
@@ -214,7 +221,9 @@ def test_un_2xx_de_bytes_al_azar_nunca_lanza_ni_deja_surrogates(prefijo: bytes, 
         assert lectura.datos is None
 
 
-_ESCAPES = st.sampled_from([r"\ud800", r"\udbff", r"\udc00", r"\udfff", r"\ud83d\ude00", r"\\", r"\"", "a", "ñ", r"\u0041"])
+_ESCAPES = st.sampled_from(
+    [r"\ud800", r"\udbff", r"\udc00", r"\udfff", r"\ud83d\ude00", r"\\", r"\"", "a", "ñ", r"\u0041"]
+)
 
 
 @given(st.lists(_ESCAPES, max_size=10), st.lists(_ESCAPES, max_size=4))
@@ -224,7 +233,9 @@ def test_u3_coincide_con_un_modelo(partes: list[str], clave: list[str]) -> None:
     es_json, valor = leer_json(texto)
     crudo: dict[str, list[str]] = json.loads(texto)
     modelo = {
-        "".join(F if 0xD800 <= ord(c) <= 0xDFFF else c for c in k): ["".join(F if 0xD800 <= ord(c) <= 0xDFFF else c for c in v[0])]
+        "".join(F if 0xD800 <= ord(c) <= 0xDFFF else c for c in k): [
+            "".join(F if 0xD800 <= ord(c) <= 0xDFFF else c for c in v[0])
+        ]
         for k, v in crudo.items()
     }
     assert es_json

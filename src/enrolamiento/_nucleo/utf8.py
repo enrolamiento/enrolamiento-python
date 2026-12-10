@@ -15,12 +15,22 @@ Nada de este módulo lanza.
 from __future__ import annotations
 
 import re
-from typing import Final, cast
+from typing import Final, TypeGuard
 
-__all__ = ["BOM", "REEMPLAZO", "decodificar", "sin_bom", "sin_surrogates", "tiene_surrogates", "texto_sin_surrogates"]
+__all__ = [
+    "BOM",
+    "REEMPLAZO",
+    "decodificar",
+    "es_lista",
+    "es_objeto",
+    "sin_bom",
+    "sin_surrogates",
+    "texto_sin_surrogates",
+    "tiene_surrogates",
+]
 
-BOM: Final = "﻿"
-REEMPLAZO: Final = "�"
+BOM: Final = "\ufeff"
+REEMPLAZO: Final = "\ufffd"
 
 _SURROGATE: Final = re.compile("[\ud800-\udfff]")
 
@@ -53,10 +63,10 @@ def tiene_surrogates(valor: object) -> bool:
         if isinstance(actual, str):
             if _SURROGATE.search(actual) is not None:
                 return True
-        elif isinstance(actual, list):
-            pendientes.extend(_como_lista(actual))
-        elif isinstance(actual, dict):
-            for clave, elemento in _como_dict(actual).items():
+        elif es_lista(actual):
+            pendientes.extend(actual)
+        elif es_objeto(actual):
+            for clave, elemento in actual.items():
                 pendientes.append(clave)
                 pendientes.append(elemento)
     return False
@@ -71,47 +81,42 @@ def sin_surrogates(valor: object) -> object:
     """
     if isinstance(valor, str):
         return texto_sin_surrogates(valor)
-    if not isinstance(valor, (list, dict)):
-        return valor
     raiz = _rehacer(valor)
     pendientes: list[object] = [raiz]
     while pendientes:
         actual = pendientes.pop()
-        if isinstance(actual, list):
-            lista = _como_lista(actual)
-            for i, elemento in enumerate(lista):
-                if isinstance(elemento, str):
-                    lista[i] = texto_sin_surrogates(elemento)
-                elif isinstance(elemento, (list, dict)):
-                    hijo = _rehacer(elemento)
-                    lista[i] = hijo
-                    pendientes.append(hijo)
-        elif isinstance(actual, dict):
-            objeto = _como_dict(actual)
-            for clave, elemento in objeto.items():
-                if isinstance(elemento, str):
-                    objeto[clave] = texto_sin_surrogates(elemento)
-                elif isinstance(elemento, (list, dict)):
-                    hijo = _rehacer(elemento)
-                    objeto[clave] = hijo
-                    pendientes.append(hijo)
+        if es_lista(actual):
+            for i, elemento in enumerate(actual):
+                actual[i] = _reparar_y_anotar(elemento, pendientes)
+        elif es_objeto(actual):
+            for clave, elemento in actual.items():
+                actual[clave] = _reparar_y_anotar(elemento, pendientes)
     return raiz
+
+
+def es_lista(valor: object) -> TypeGuard[list[object]]:
+    """Una lista, como las que da `json.loads`."""
+    return isinstance(valor, list)
+
+
+def es_objeto(valor: object) -> TypeGuard[dict[str, object]]:
+    """Un objeto, como los que da `json.loads`: las claves son textos."""
+    return isinstance(valor, dict)
+
+
+def _reparar_y_anotar(elemento: object, pendientes: list[object]) -> object:
+    """Un texto, reparado; una lista o un objeto, rehecho si hace falta y anotado para recorrerlo; lo demás, igual."""
+    if isinstance(elemento, str):
+        return texto_sin_surrogates(elemento)
+    if es_lista(elemento) or es_objeto(elemento):
+        hijo = _rehacer(elemento)
+        pendientes.append(hijo)
+        return hijo
+    return elemento
 
 
 def _rehacer(contenedor: object) -> object:
     """Un objeto con alguna clave con surrogates, rehecho con las claves cambiadas; cualquier otra cosa, igual."""
-    if isinstance(contenedor, dict):
-        objeto = _como_dict(contenedor)
-        if any(_SURROGATE.search(clave) is not None for clave in objeto):
-            return {texto_sin_surrogates(clave): elemento for clave, elemento in objeto.items()}
+    if es_objeto(contenedor) and any(_SURROGATE.search(clave) is not None for clave in contenedor):
+        return {texto_sin_surrogates(clave): elemento for clave, elemento in contenedor.items()}
     return contenedor
-
-
-def _como_lista(valor: object) -> list[object]:
-    """Lo que `isinstance(valor, list)` ya comprobó, con el tipo que da `json.loads`."""
-    return cast("list[object]", valor)
-
-
-def _como_dict(valor: object) -> dict[str, object]:
-    """Lo que `isinstance(valor, dict)` ya comprobó: las claves de `json.loads` son textos."""
-    return cast("dict[str, object]", valor)

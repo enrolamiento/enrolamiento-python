@@ -11,6 +11,7 @@ cualquier bloque `except`.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 from dataclasses import dataclass
@@ -78,10 +79,8 @@ def leer_json_utf8_estricto(cuerpo: bytes) -> tuple[bool, object]:
     de un U+FFFD. No quita un BOM: un U+FEFF al comienzo no es JSON. Para lo que se firma (los webhooks), donde un
     cuerpo alterado no se repara. Nunca lanza."""
     texto: str | None = None
-    try:
+    with contextlib.suppress(UnicodeDecodeError):
         texto = cuerpo.decode("utf-8", "strict")
-    except UnicodeDecodeError:
-        pass
     if texto is None:
         return False, None
     return leer_json(texto)

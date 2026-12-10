@@ -52,7 +52,7 @@ def espera_antes_de_reintentar(
     return math.floor(espera_ms + 0.5)
 
 
-def _espera_segun_la_regla(
+def _espera_segun_la_regla(  # noqa: PLR0911 — un return por regla de la guía 4, en su orden
     op: Operacion,
     resultado: ErrorDeApi | ErrorDeConexion | FallaDeRed,
     intento: int,
@@ -78,7 +78,9 @@ def _espera_segun_la_regla(
         return None
     # Regla 4. El "409" de `automatico` es el límite de pedidos, que no trae código: un 409 con código lo decide su
     # código.
-    por_status = not (resultado.status == 409 and codigo is not None) and str(resultado.status) in reintentable.automatico
+    por_status = (
+        not (resultado.status == 409 and codigo is not None) and str(resultado.status) in reintentable.automatico
+    )
     if (codigo is not None and codigo in reintentable.automatico) or por_status:
         return _segun_retry_after(resultado, intento, azar)
     # Regla 5. Un código que la operación no lista: decide `X-Reintentable`, y solo si repetir es seguro.
@@ -95,7 +97,7 @@ def _segun_retry_after(error: ErrorDeApi, intento: int, azar: Callable[[], float
 
 def _retroceso(intento: int, azar: Callable[[], float]) -> float:
     """`500 · 2^(intento − 1)` ms con tope de 8000, por un factor al azar entre 0,75 y 1,25."""
-    base = min(RETROCESO_BASE_MS * 2 ** min(max(intento - 1, 0), 30), RETROCESO_TOPE_MS)
+    base = min(RETROCESO_BASE_MS * (1 << min(max(intento - 1, 0), 30)), RETROCESO_TOPE_MS)
     return base * (0.75 + 0.5 * azar())
 
 

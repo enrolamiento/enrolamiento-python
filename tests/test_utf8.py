@@ -16,7 +16,7 @@ from enrolamiento._nucleo.utf8 import (
     tiene_surrogates,
 )
 
-F = "�"
+F = "\ufffd"
 
 
 @pytest.mark.parametrize(
@@ -30,7 +30,7 @@ F = "�"
         ("F09F98", F),  # un emoji cortado: uno, no tres
         ("F4908080", F * 4),  # fuera de U+10FFFF
         ("EFBB", F),  # un BOM cortado
-        ("EFBBBF7B7D", "﻿{}"),  # U1 no quita el BOM
+        ("EFBBBF7B7D", "\ufeff{}"),  # U1 no quita el BOM
     ],
 )
 def test_u1_un_reemplazo_por_subparte_maximal(hexa: str, esperado: str) -> None:
@@ -38,13 +38,13 @@ def test_u1_un_reemplazo_por_subparte_maximal(hexa: str, esperado: str) -> None:
 
 
 def test_lo_valido_se_copia_igual() -> None:
-    texto = "Peñalolén € 😀 � ﻿"
+    texto = "Peñalolén € 😀 \ufffd \ufeff"
     assert decodificar(texto.encode("utf-8")) == texto
 
 
 @pytest.mark.parametrize(
     ("texto", "esperado"),
-    [("﻿{}", "{}"), ("﻿﻿{}", "﻿{}"), ("{}", "{}"), ("", ""), (" ﻿", " ﻿")],
+    [("\ufeff{}", "{}"), ("\ufeff\ufeff{}", "\ufeff{}"), ("{}", "{}"), ("", ""), (" \ufeff", " \ufeff")],
 )
 def test_sin_bom_quita_uno_solo_y_solo_al_comienzo(texto: str, esperado: str) -> None:
     assert sin_bom(texto) == esperado
@@ -62,9 +62,10 @@ def test_sin_surrogates_recorre_claves_y_valores() -> None:
 
 
 def test_claves_que_quedan_iguales_gana_la_ultima_en_el_lugar_de_la_primera() -> None:
-    reparado = sin_surrogates({"x": 0, "\ud800": 1, "y": 3, "\udfff": 2})
+    reparado = sin_surrogates(dict(zip(["x", "\ud800", "y", "\udfff"], [0, 1, 3, 2], strict=True)))
     assert reparado == {"x": 0, F: 2, "y": 3}
-    assert list(reparado.keys()) == ["x", F, "y"]  # type: ignore[attr-defined]
+    assert isinstance(reparado, dict)
+    assert list(reparado) == ["x", F, "y"]  # pyright: ignore[reportUnknownArgumentType]
 
 
 def test_un_escalar_o_un_texto_sueltos() -> None:

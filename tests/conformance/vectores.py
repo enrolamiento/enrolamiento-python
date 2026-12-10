@@ -21,14 +21,15 @@ from pathlib import Path
 from typing import Final, Literal, cast
 
 from enrolamiento._nucleo.operacion import Operacion, Parametro, Reintentable
+from enrolamiento._nucleo.utf8 import es_objeto
 
 __all__ = [
     "Caso",
     "CasoDelCorpus",
     "VectoresInvalidos",
     "cabeceras",
-    "carpeta",
     "cargar",
+    "carpeta",
     "casos_de",
     "casos_del_corpus",
     "corpus",
@@ -129,7 +130,7 @@ def corpus() -> list[CasoDelCorpus]:
 def casos_del_corpus(contenido: object) -> list[CasoDelCorpus]:
     donde = "utf8-corpus.json"
     datos = _claves(donde, contenido, ("version", "semilla", "casos"))
-    if datos["version"] not in VERSIONES_DEL_CORPUS or isinstance(datos["version"], bool):
+    if type(datos["version"]) is not int or datos["version"] not in VERSIONES_DEL_CORPUS:
         raise VectoresInvalidos(f"{donde}: formato {json.dumps(datos['version'])}; este ejecutor entiende el 1.")
     lista = datos["casos"]
     if not isinstance(lista, list) or not lista:
@@ -147,7 +148,9 @@ def casos_del_corpus(contenido: object) -> list[CasoDelCorpus]:
                 raise VectoresInvalidos(f"{aqui}: «esperado» no es una lista de code points.")
             puntos.append(punto)
         casos.append(
-            CasoDelCorpus(id=ident, tipo=tipo, bytes=_base64(aqui + ", bytesBase64", caso["bytesBase64"]), esperado=puntos)
+            CasoDelCorpus(
+                id=ident, tipo=tipo, bytes=_base64(aqui + ", bytesBase64", caso["bytesBase64"]), esperado=puntos
+            )
         )
     return casos
 
@@ -222,24 +225,28 @@ def _operacion(o: dict[str, object]) -> Operacion:
 
 
 def _caso(archivo: str, version: int, crudo: object, indice: int) -> Caso:
-    nombre_crudo = cast("dict[str, object]", crudo).get("nombre") if isinstance(crudo, dict) else None
+    nombre_crudo = crudo.get("nombre") if es_objeto(crudo) else None
     nombre = nombre_crudo if isinstance(nombre_crudo, str) else f"#{indice + 1}"
     donde = f"{archivo}.json, caso «{nombre}»"
     caso = _claves(donde, crudo, ("nombre", "entrada", "esperado"))
     if not isinstance(caso["nombre"], str):
         raise VectoresInvalidos(f"{donde}: «nombre» no es un texto.")
     esperado_crudo = caso["esperado"]
-    esperado_dict = cast("dict[str, object]", esperado_crudo) if isinstance(esperado_crudo, dict) else {}
+    esperado_dict = esperado_crudo if es_objeto(esperado_crudo) else {}
     if archivo == "webhooks":
-        entrada = _claves(f"{donde}, entrada", caso["entrada"], ("cuerpoBase64", "cabeceras", "secreto", "ahora"),
-                          ("toleranciaMs",))
+        entrada = _claves(
+            f"{donde}, entrada", caso["entrada"], ("cuerpoBase64", "cabeceras", "secreto", "ahora"), ("toleranciaMs",)
+        )
         valido = esperado_dict.get("valido") is True
-        esperado = _claves(f"{donde}, esperado", esperado_crudo, ("valido", "evento") if valido else ("valido", "error"))
+        esperado = _claves(
+            f"{donde}, esperado", esperado_crudo, ("valido", "evento") if valido else ("valido", "error")
+        )
     elif archivo in ("ambiente", "parametros"):
         entrada = _claves(f"{donde}, entrada", caso["entrada"], (*_LLAMADA, "ambienteDelCliente"))
         if esperado_dict.get("envia") is True:
-            esperado = _claves(f"{donde}, esperado", esperado_crudo, ("envia", "metodoHttp", "ruta", "query", "cuerpo"),
-                               ("cabeceras",))
+            esperado = _claves(
+                f"{donde}, esperado", esperado_crudo, ("envia", "metodoHttp", "ruta", "query", "cuerpo"), ("cabeceras",)
+            )
         else:
             esperado = _claves(f"{donde}, esperado", esperado_crudo, ("envia", "error"), ("sugerencia",))
     elif archivo == "errores":
@@ -248,7 +255,17 @@ def _caso(archivo: str, version: int, crudo: object, indice: int) -> Caso:
         esperado = _claves(
             f"{donde}, esperado",
             esperado_crudo,
-            ("clase", "jerarquia", "status", "codigo", "subcodigo", "mensaje", "reintentable", "operacion", "urlDeAyuda"),
+            (
+                "clase",
+                "jerarquia",
+                "status",
+                "codigo",
+                "subcodigo",
+                "mensaje",
+                "reintentable",
+                "operacion",
+                "urlDeAyuda",
+            ),
         )
     else:
         entrada = _claves(f"{donde}, entrada", caso["entrada"], (*_LLAMADA, "respuestas"), ("opcionesDelCliente",))
@@ -265,7 +282,7 @@ def _caso(archivo: str, version: int, crudo: object, indice: int) -> Caso:
 def _respuesta(donde: str, crudo: object, version: int) -> None:
     """`{"red": true}`, o `status` con `cabeceras` opcionales y el cuerpo: en el formato 2, `cuerpo` o
     `cuerpoBase64`, exactamente uno; en el formato 1, solo `cuerpo`, opcional."""
-    if isinstance(crudo, dict) and "red" in crudo:
+    if es_objeto(crudo) and "red" in crudo:
         respuesta = _claves(donde, crudo, ("red",))
         if respuesta["red"] is not True:
             raise VectoresInvalidos(f"{donde}: «red» tiene que ser true.")
@@ -284,9 +301,9 @@ def _claves(
     donde: str, objeto: object, obligatorias: tuple[str, ...], opcionales: tuple[str, ...] = ()
 ) -> dict[str, object]:
     """`objeto` si es un objeto JSON con todas las `obligatorias` y ninguna clave fuera de ellas y las `opcionales`."""
-    if not isinstance(objeto, dict):
+    if not es_objeto(objeto):
         raise VectoresInvalidos(f"{donde}: no es un objeto.")
-    resultado = cast("dict[str, object]", objeto)
+    resultado = objeto
     faltan = [clave for clave in obligatorias if clave not in resultado]
     if faltan:
         raise VectoresInvalidos(f"{donde}: faltan claves: {', '.join(faltan)}.")

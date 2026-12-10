@@ -18,7 +18,7 @@ from enrolamiento.transporte import FallaDeRed
 
 def _operacion(
     *,
-    id: str = "op",
+    ident: str = "op",
     idempotente: bool,
     automatico: tuple[str, ...] = ("409",),
     manual: tuple[str, ...] = (),
@@ -26,7 +26,7 @@ def _operacion(
     irreversible: bool = False,
 ) -> Operacion:
     return Operacion(
-        id=id,
+        id=ident,
         grupo=("g",),
         nombre="n",
         metodo="GET",
@@ -46,12 +46,18 @@ def _operacion(
     )
 
 
-IDEMPOTENTE = _operacion(idempotente=True, automatico=("409", "SII_ERROR_CXN"), manual=("ERROR_GENERAL",),
-                         nunca=("CERT_REVOCADO",))
-DESCARGAR = _operacion(id="caf_v1_descargar", idempotente=False, automatico=("409", "429"),
-                       manual=("CAF_UNKNOWN",), nunca=("CERT_REVOCADO",))
-ANULACION_MASIVA = _operacion(id="caf_v1_anulacion_masiva_anular", idempotente=False, irreversible=True)
-ANULAR = _operacion(id="caf_v1_anular", idempotente=True, irreversible=True, automatico=("409", "429"))
+IDEMPOTENTE = _operacion(
+    idempotente=True, automatico=("409", "SII_ERROR_CXN"), manual=("ERROR_GENERAL",), nunca=("CERT_REVOCADO",)
+)
+DESCARGAR = _operacion(
+    ident="caf_v1_descargar",
+    idempotente=False,
+    automatico=("409", "429"),
+    manual=("CAF_UNKNOWN",),
+    nunca=("CERT_REVOCADO",),
+)
+ANULACION_MASIVA = _operacion(ident="caf_v1_anulacion_masiva_anular", idempotente=False, irreversible=True)
+ANULAR = _operacion(ident="caf_v1_anular", idempotente=True, irreversible=True, automatico=("409", "429"))
 
 
 def _error(status: int, cabeceras: Mapping[str, str] | None = None, cuerpo: str = "") -> ErrorDeApi:
@@ -148,8 +154,20 @@ def test_regla_4_un_409_con_codigo_lo_decide_su_codigo() -> None:
 
 @pytest.mark.parametrize(
     ("valor", "espera"),
-    [("2", 2000), (" 3 ", 3000), ("0", 0), ("1.5", 500), ("Wed, 21 Oct 2026 07:28:00 GMT", 500), ("-1", 500),
-     (" 5﻿", 5000), ("٣", 500), ("³", 500), ("+2", 500), ("", 500), ("0002", 2000)],
+    [
+        ("2", 2000),
+        (" 3 ", 3000),
+        ("0", 0),
+        ("1.5", 500),
+        ("Wed, 21 Oct 2026 07:28:00 GMT", 500),
+        ("-1", 500),
+        ("\u00a05\ufeff", 5000),
+        ("٣", 500),
+        ("³", 500),
+        ("+2", 500),
+        ("", 500),
+        ("0002", 2000),
+    ],
 )
 def test_retry_after_en_segundos_enteros_ascii(valor: str, espera: int) -> None:
     error = _error(500, {"X-Codigo-Error": "SII_ERROR_CXN", "Retry-After": valor})
@@ -231,17 +249,18 @@ def test_un_intento_enorme_no_desborda() -> None:
 
 
 @given(
-    st.sampled_from([IDEMPOTENTE, DESCARGAR, ANULACION_MASIVA, ANULAR]),
-    st.sampled_from([200, 400, 401, 404, 409, 429, 500, 502, 503, 504]),
-    st.sampled_from([None, "SII_ERROR_CXN", "ERROR_GENERAL", "CERT_REVOCADO", "OTRO", "CAF_UNKNOWN"]),
-    st.sampled_from([None, "si", "no", "desconocido"]),
-    st.none() | st.text(max_size=6),
-    st.integers(1, 12),
-    st.integers(0, 10),
-    st.integers(0, 120000),
-    st.floats(0, 1, exclude_max=True),
+    op=st.sampled_from([IDEMPOTENTE, DESCARGAR, ANULACION_MASIVA, ANULAR]),
+    status=st.sampled_from([200, 400, 401, 404, 409, 429, 500, 502, 503, 504]),
+    codigo=st.sampled_from([None, "SII_ERROR_CXN", "ERROR_GENERAL", "CERT_REVOCADO", "OTRO", "CAF_UNKNOWN"]),
+    reintentable=st.sampled_from([None, "si", "no", "desconocido"]),
+    retry_after=st.none() | st.text(max_size=6),
+    intento=st.integers(1, 12),
+    max_reintentos=st.integers(0, 10),
+    espera_maxima_ms=st.integers(0, 120000),
+    azar=st.floats(0, 1, exclude_max=True),
 )
 def test_la_espera_nunca_supera_los_limites(
+    *,
     op: Operacion,
     status: int,
     codigo: str | None,
@@ -264,8 +283,9 @@ def test_la_espera_nunca_supera_los_limites(
         if status == 200
         else _error(status, cabeceras)
     )
-    espera = _espera(op, resultado, intento=intento, max_reintentos=max_reintentos,
-                     espera_maxima_ms=espera_maxima_ms, azar=azar)
+    espera = _espera(
+        op, resultado, intento=intento, max_reintentos=max_reintentos, espera_maxima_ms=espera_maxima_ms, azar=azar
+    )
     if espera is not None:
         assert 0 <= espera <= espera_maxima_ms
         assert intento <= max_reintentos

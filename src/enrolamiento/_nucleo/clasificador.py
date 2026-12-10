@@ -24,7 +24,7 @@ from enrolamiento._errores import (
     ErrorDeTiempoAgotado,
 )
 from enrolamiento._nucleo.json_ import leer_json
-from enrolamiento._nucleo.utf8 import decodificar, texto_sin_surrogates
+from enrolamiento._nucleo.utf8 import decodificar, es_objeto, texto_sin_surrogates
 
 __all__ = [
     "BLANCO",
@@ -38,16 +38,14 @@ __all__ = [
     "recortar",
 ]
 
-BLANCO: Final = " \t\n\r\v\f\x00 ﻿"
+BLANCO: Final = " \t\n\r\v\f\x00\u00a0\ufeff"
 """El blanco de la guía 5, y ningún otro carácter: el espacio, `\\t`, `\\n`, `\\r`, `\\v`, `\\f`, NUL, el espacio duro
 (U+00A0) y el BOM (U+FEFF). Vale en la detección de HTML y en todo recorte de la clasificación. U+2003 no es blanco."""
 
 MENSAJE_SIN_TEXTO: Final = "La API respondió con un error sin mensaje."
 MENSAJE_LIMITE: Final = "Se excedió el número de pedidos permitido."
 MENSAJE_CREDENCIALES: Final = "La API rechazó las credenciales."
-MENSAJE_TIEMPO_AGOTADO: Final = (
-    "La capa de entrada cortó el pedido a los 60 segundos; el pedido puede seguir en curso."
-)
+MENSAJE_TIEMPO_AGOTADO: Final = "La capa de entrada cortó el pedido a los 60 segundos; el pedido puede seguir en curso."
 
 MENSAJE_HTML_CON_MENSAJE: Final = (
     "El mensaje del error viene en HTML y no se muestra aquí; la respuesta completa está en el error."
@@ -114,7 +112,9 @@ def es_html(texto: str) -> bool:
     return resultado
 
 
-def clasificar(*, operacion: str, status: int, cabeceras: Mapping[str, str], cuerpo: bytes) -> ErrorDeApi:
+def clasificar(  # noqa: PLR0911 — un return por regla de la guía 5, en su orden
+    *, operacion: str, status: int, cabeceras: Mapping[str, str], cuerpo: bytes
+) -> ErrorDeApi:
     """El error de una respuesta que no es 2xx. Nunca lanza.
 
     `cabeceras` sin importar mayúsculas: si un nombre viene repetido con otras mayúsculas, gana el último valor.
@@ -146,7 +146,9 @@ def clasificar(*, operacion: str, status: int, cabeceras: Mapping[str, str], cue
             status=status,
             codigo=None,
             subcodigo=None,
-            mensaje=_legible(texto if de_framework is None else de_framework, MENSAJE_CREDENCIALES, MENSAJE_CREDENCIALES),
+            mensaje=_legible(
+                texto if de_framework is None else de_framework, MENSAJE_CREDENCIALES, MENSAJE_CREDENCIALES
+            ),
             reintentable=None,
             cabeceras=en_minusculas,
             cuerpo=reparado,
@@ -243,9 +245,9 @@ def _mensaje_de_framework(reparado: str) -> str | None:
     if not recortar(reparado).startswith("{"):
         return None
     es_json, valor = leer_json(reparado)
-    if not es_json or not isinstance(valor, dict):
+    if not es_json or not es_objeto(valor):
         return None
-    mensaje: object = valor.get("Message")  # pyright: ignore[reportUnknownMemberType]
+    mensaje = valor.get("Message")
     return mensaje if isinstance(mensaje, str) else None
 
 

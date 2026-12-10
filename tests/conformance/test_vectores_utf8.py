@@ -20,7 +20,9 @@ def _puntos(texto: str) -> list[int]:
 
 
 def _fallas(prueba: str, casos: list[CasoDelCorpus], obtenido: list[list[int]]) -> list[str]:
-    return [f"{prueba} #{c.id} ({c.tipo}): {c.bytes.hex()}" for c, o in zip(casos, obtenido, strict=True) if o != c.esperado]
+    return [
+        f"{prueba} #{c.id} ({c.tipo}): {c.bytes.hex()}" for c, o in zip(casos, obtenido, strict=True) if o != c.esperado
+    ]
 
 
 def test_el_corpus_tiene_5000_casos_y_el_primero_es_la_tabla_3_8() -> None:
@@ -33,9 +35,7 @@ def test_el_decodificador_da_el_esperado_en_todo_el_corpus() -> None:
 
 
 def test_el_cuerpo_de_un_error_es_el_texto_de_u1() -> None:
-    obtenido = [
-        _puntos(clasificar(operacion="op", status=500, cabeceras={}, cuerpo=c.bytes).cuerpo) for c in _CORPUS
-    ]
+    obtenido = [_puntos(clasificar(operacion="op", status=500, cabeceras={}, cuerpo=c.bytes).cuerpo) for c in _CORPUS]
     assert _fallas("clasificar", _CORPUS, obtenido) == []
 
 

@@ -25,7 +25,9 @@ def _error_de(operacion: str, respuesta: dict[str, object]) -> ErrorDeApi | None
         lectura = leer_cuerpo_2xx(cuerpo(respuesta))
         if lectura.tipo != "no_json":
             return None
-        return error_2xx_no_json(operacion=operacion, status=status, cabeceras=cabeceras(respuesta), texto=lectura.texto)
+        return error_2xx_no_json(
+            operacion=operacion, status=status, cabeceras=cabeceras(respuesta), texto=lectura.texto
+        )
     return clasificar(operacion=operacion, status=status, cabeceras=cabeceras(respuesta), cuerpo=cuerpo(respuesta))
 
 
@@ -57,4 +59,5 @@ def test_error(caso: Caso) -> None:
     assert error.reintentable == esperado["reintentable"]
     assert error.operacion == esperado["operacion"]
     assert error.url_de_ayuda == esperado["urlDeAyuda"]
-    assert error.__cause__ is None and error.__context__ is None
+    assert error.__cause__ is None
+    assert error.__context__ is None

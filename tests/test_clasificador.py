@@ -36,7 +36,7 @@ GUIA = "https://developers.enrolamiento.cl/docs/errores-y-reintentos/"
 SIN_MENSAJE = "La API respondió con un error sin mensaje."
 LIMITE = "Se excedió el número de pedidos permitido."
 CREDENCIALES = "La API rechazó las credenciales."
-F = "�"
+F = "\ufffd"
 
 
 def _clasificar(status: int, cabeceras: Mapping[str, str], cuerpo: bytes | str) -> ErrorDeApi:
@@ -220,8 +220,8 @@ def test_html_en_el_409_y_el_504_da_su_texto_de_siempre() -> None:
         ("Respuesta cortada <html", True),
         ("<body", True),
         ("Error 403\n<body>x</body>", True),
-        ("﻿<body>x</body>", True),
-        (" <head>", True),
+        ("\ufeff<body>x</body>", True),
+        ("\u00a0<head>", True),
         ("\x00\v\f<head>", True),
         ("<html\v>", True),
         ("<header> falta", False),
@@ -229,10 +229,10 @@ def test_html_en_el_409_y_el_504_da_su_texto_de_siempre() -> None:
         ("x <head>", False),  # head solo cuenta al comienzo
         ("x <!doctype html>", False),
         ("x <?xml", False),
-        (" <head><title>x</title></head>", False),  # U+2003 no es blanco
-        (" <html>", True),  # pero <html> cuenta en cualquier parte
-        ("�<head>", False),
-        ("<html >", False),  # un espacio que no es ASCII no cierra la etiqueta
+        ("\u2003<head><title>x</title></head>", False),  # U+2003 no es blanco
+        ("\u2003<html>", True),  # pero <html> cuenta en cualquier parte
+        ("\ufffd<head>", False),
+        ("<html\u00a0>", False),  # un espacio que no es ASCII no cierra la etiqueta
         ("<htİml>", False),
         ("<İtml>", False),
         ("<ıtml>", False),
@@ -263,28 +263,33 @@ def test_es_html_falla_cerrado(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_el_recorte_incluye_el_espacio_duro_y_el_salto_de_pagina() -> None:
-    assert _clasificar(500, {}, " \f\v ").mensaje == SIN_MENSAJE
-    codigo = _clasificar(500, {"X-Codigo-Error": " UKN\f", "X-Reintentable": " No\f"}, "UKN:x")
+    assert _clasificar(500, {}, "\u00a0\f\v ").mensaje == SIN_MENSAJE
+    codigo = _clasificar(500, {"X-Codigo-Error": "\u00a0UKN\f", "X-Reintentable": "\u00a0No\f"}, "UKN:x")
     assert (codigo.codigo, codigo.reintentable, codigo.mensaje) == ("UKN", "no", "x")
-    assert _clasificar(409, {}, " Demasiados pedidos.\f").mensaje == "Demasiados pedidos."
+    assert _clasificar(409, {}, "\u00a0Demasiados pedidos.\f").mensaje == "Demasiados pedidos."
     assert _clasificar(500, {}, "Está mal à").mensaje == "Está mal à"
 
 
 def test_u2003_no_es_blanco() -> None:
-    assert _clasificar(500, {}, " ").mensaje == " "
-    assert recortar(" x ") == " x "
+    assert _clasificar(500, {}, "\u2003").mensaje == "\u2003"
+    assert recortar("\u2003x\u2003") == "\u2003x\u2003"
     assert recortar(BLANCO + "x" + BLANCO) == "x"
 
 
 def test_un_cuerpo_que_solo_es_un_bom() -> None:
     assert _clasificar(500, {}, b"\xef\xbb\xbf").mensaje == SIN_MENSAJE
     con_texto = _clasificar(500, {}, b"\xef\xbb\xbf Ocurri\xc3\xb3 un error.\xef\xbb\xbf")
-    assert con_texto.mensaje == "﻿ Ocurrió un error.﻿"
+    assert con_texto.mensaje == "\ufeff Ocurrió un error.\ufeff"
     assert _clasificar(409, {}, b"\xef\xbb\xbf").mensaje == LIMITE
 
 
 def test_cabeceras_repetidas_con_otras_mayusculas_gana_la_ultima() -> None:
-    cabeceras = {"X-Codigo-Error": "PRIMERO", "x-codigo-error": "ULTIMO", "X-Reintentable": "no", "x-reintentable": "si"}
+    cabeceras = {
+        "X-Codigo-Error": "PRIMERO",
+        "x-codigo-error": "ULTIMO",
+        "X-Reintentable": "no",
+        "x-reintentable": "si",
+    }
     error = _clasificar(500, cabeceras, "ULTIMO:x")
     assert (error.codigo, error.reintentable, error.mensaje) == ("ULTIMO", "si", "x")
     assert error.cabeceras == {"x-codigo-error": "ULTIMO", "x-reintentable": "si"}
@@ -323,8 +328,15 @@ def test_minusculas_ascii() -> None:
         (409, {}, b" X\xe2\x82Y ", ErrorDeLimite, None, None, f"X{F}Y"),
         (401, {}, b"X\x80Y", ErrorDeAutenticacion, None, None, f"X{F}Y"),
         (401, {}, b'{"Message":"X\x80Y"}', ErrorDeAutenticacion, None, None, f"X{F}Y"),
-        (400, {"Content-Type": "text/plain; charset=iso-8859-1"}, b"Pe\xf1alol\xe9n", ErrorDeNegocio, None, None,
-         f"Pe{F}alol{F}n"),
+        (
+            400,
+            {"Content-Type": "text/plain; charset=iso-8859-1"},
+            b"Pe\xf1alol\xe9n",
+            ErrorDeNegocio,
+            None,
+            None,
+            f"Pe{F}alol{F}n",
+        ),
         (403, {}, b"\xa0<head>", ErrorDeNegocio, None, None, F + "<head>"),
         (403, {}, b"\xc2\xa0<head>", ErrorDeNegocio, None, None, MENSAJE_HTML_DE_INTERMEDIARIO),
         (403, {}, b"\xa0<html>", ErrorDeNegocio, None, None, MENSAJE_HTML_DE_INTERMEDIARIO),
@@ -340,6 +352,7 @@ def test_minusculas_ascii() -> None:
     ],
 )
 def test_la_clasificacion_lee_el_texto_de_u1(
+    *,
     status: int,
     cabeceras: dict[str, str],
     cuerpo: bytes,
@@ -359,8 +372,9 @@ def test_la_clasificacion_lee_el_texto_de_u1(
 
 
 def test_el_error_del_2xx_no_json() -> None:
-    error = error_2xx_no_json(operacion=OPERACION, status=200, cabeceras={"X-Codigo-Error": "UKN",
-                                                                        "X-Reintentable": "si"}, texto="<html>")
+    error = error_2xx_no_json(
+        operacion=OPERACION, status=200, cabeceras={"X-Codigo-Error": "UKN", "X-Reintentable": "si"}, texto="<html>"
+    )
     assert type(error) is ErrorDeApi
     assert (error.status, error.codigo, error.subcodigo, error.reintentable) == (200, None, None, None)
     assert error.mensaje == MENSAJE_2XX_NO_JSON
@@ -401,7 +415,8 @@ def test_el_clasificador_es_total(
     assert not tiene_surrogates([error.mensaje, error.codigo, error.subcodigo, error.cuerpo, str(error)])
     assert error.cuerpo == cuerpo.decode("utf-8", "replace")
     assert error.reintentable in (None, "si", "no", "desconocido")
-    assert error.__cause__ is None and error.__context__ is None
+    assert error.__cause__ is None
+    assert error.__context__ is None
 
 
 @settings(max_examples=500)
