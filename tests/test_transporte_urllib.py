@@ -510,6 +510,7 @@ def test_https_con_una_ca_de_confianza(local_tls: Local, certificados: Certifica
 def test_un_certificado_que_no_se_verifica_es_falla_de_certificado(local_tls: Local) -> None:
     falla = _falla(TransporteUrllib(), f"{local_tls.url}/eco")
     assert isinstance(falla, FallaDeCertificado)
+    assert falla.motivo == "tls"
     assert not falla.pudo_enviarse
     assert not falla.tiempo_agotado
     assert local_tls.registro.pedidos == []

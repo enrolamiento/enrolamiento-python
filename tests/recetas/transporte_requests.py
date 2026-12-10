@@ -1,8 +1,6 @@
 # La receta de `requests` del README (docs/recetas.md), probada en test_transporte_requests.py.
 # Sin `requests` instalado, mypy y pyright no tienen sus tipos: estas dos líneas evitan que eso los haga fallar. Con
 # `requests` y `types-requests` instalados no cambian nada.
-# mypy: disable-error-code="import-not-found,import-untyped"
-# pyright: reportMissingImports=false, reportMissingModuleSource=false, reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 from __future__ import annotations
 
 import threading

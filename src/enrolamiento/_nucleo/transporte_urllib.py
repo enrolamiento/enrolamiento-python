@@ -59,7 +59,7 @@ class FallaDeCertificado(FallaDeRed):
     """No se pudo verificar el certificado TLS de la API. No se envió el pedido (`pudo_enviarse` es falso)."""
 
     def __init__(self) -> None:
-        super().__init__(tiempo_agotado=False, pudo_enviarse=False)
+        super().__init__(tiempo_agotado=False, pudo_enviarse=False, motivo="tls")
 
 
 class _TopeVencido(TimeoutError):

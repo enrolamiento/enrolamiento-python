@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Literal, Protocol
 
 __all__ = ["FallaDeRed", "Respuesta", "Transporte"]
 
@@ -28,13 +28,17 @@ class FallaDeRed(Exception):
 
     `tiempo_agotado`: venció el tope del intento. `pudo_enviarse`: la API pudo recibir el pedido (falso solo si es
     seguro que no salió nada, como un DNS que no resuelve o una conexión rechazada). El SDK la convierte en
-    `ErrorDeConexion`; el mensaje de esta excepción no se muestra.
+    `ErrorDeConexion`; el mensaje de esta excepción no se muestra. `motivo="tls"` dice que falló la verificación del
+    certificado del servidor: el SDK lo explica en el mensaje.
     """
 
-    def __init__(self, *, tiempo_agotado: bool, pudo_enviarse: bool) -> None:
+    def __init__(
+        self, *, tiempo_agotado: bool, pudo_enviarse: bool, motivo: Literal["tls"] | None = None
+    ) -> None:
         super().__init__("falla de red")
         self.tiempo_agotado = tiempo_agotado
         self.pudo_enviarse = pudo_enviarse
+        self.motivo = motivo
 
 
 class Transporte(Protocol):
