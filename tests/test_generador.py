@@ -1024,7 +1024,8 @@ def lineas_con_error(salida: str, archivo: Path) -> set[int]:
     lineas: set[int] = set()
     for linea in salida.splitlines():
         nombres = f"(?:{re.escape(str(archivo))}|{re.escape(archivo.name)})"
-        coincidencia = re.match(rf"\s*{nombres}:(\d+):(?:\d+)?:? ?-? ?error", linea)
+        # En Windows, pyright escribe la unidad en minúscula (`c:\\...`): la ruta se compara sin mayúsculas.
+        coincidencia = re.match(rf"\s*{nombres}:(\d+):(?:\d+)?:? ?-? ?error", linea, re.IGNORECASE)
         if coincidencia:
             lineas.add(int(coincidencia.group(1)))
     return lineas

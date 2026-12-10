@@ -120,6 +120,7 @@ def test_un_sin_publicar_dentro_de_un_bloque_de_codigo_no_cuenta(raiz: Path) -> 
         "# Registro\n\n```md\n## Sin publicar\n```\n\n## Sin publicar\n\n- Algo.\n\n"
         "## 0.2.0 - 2026-12-09\n\n- Antes.\n",
         encoding="utf-8",
+        newline="",
     )
 
     resultado = correr(raiz, "0.3.0", "--fecha", "2026-12-20")
@@ -159,20 +160,24 @@ def test_la_version_se_compara_por_numeros_no_por_texto(raiz: Path) -> None:
 
 def test_rechaza_una_version_que_ya_esta_en_el_changelog(raiz: Path) -> None:
     changelog = CHANGELOG.replace("## 0.2.0 - 2026-12-09", "## 0.3.0 - 2026-12-09")
-    (raiz / "CHANGELOG.md").write_text(changelog, encoding="utf-8")
+    (raiz / "CHANGELOG.md").write_text(changelog, encoding="utf-8", newline="")
 
     falla_sin_tocar_nada(raiz, ["0.3.0"], "el CHANGELOG ya tiene la versión 0.3.0")
 
 
 def test_rechaza_un_changelog_sin_sin_publicar(raiz: Path) -> None:
-    (raiz / "CHANGELOG.md").write_text("# Registro\n\n## 0.2.0 - 2026-12-09\n\n- Lo anterior.\n", encoding="utf-8")
+    (raiz / "CHANGELOG.md").write_text(
+        "# Registro\n\n## 0.2.0 - 2026-12-09\n\n- Lo anterior.\n", encoding="utf-8", newline=""
+    )
 
     falla_sin_tocar_nada(raiz, ["0.3.0"], "el CHANGELOG no tiene la sección «## Sin publicar»")
 
 
 def test_un_sin_publicar_solo_dentro_de_codigo_no_cuenta(raiz: Path) -> None:
     (raiz / "CHANGELOG.md").write_text(
-        "# Registro\n\n~~~\n## Sin publicar\n\n- Algo.\n~~~\n\n## 0.2.0 - 2026-12-09\n\n- Antes.\n", encoding="utf-8"
+        "# Registro\n\n~~~\n## Sin publicar\n\n- Algo.\n~~~\n\n## 0.2.0 - 2026-12-09\n\n- Antes.\n",
+        encoding="utf-8",
+        newline="",
     )
 
     falla_sin_tocar_nada(raiz, ["0.3.0"], "el CHANGELOG no tiene la sección «## Sin publicar»")
@@ -187,7 +192,7 @@ def test_un_sin_publicar_solo_dentro_de_codigo_no_cuenta(raiz: Path) -> None:
     ],
 )
 def test_rechaza_una_seccion_sin_publicar_vacia(raiz: Path, changelog: str) -> None:
-    (raiz / "CHANGELOG.md").write_text(changelog, encoding="utf-8")
+    (raiz / "CHANGELOG.md").write_text(changelog, encoding="utf-8", newline="")
 
     falla_sin_tocar_nada(raiz, ["0.3.0"], "la sección «## Sin publicar» del CHANGELOG está vacía")
 
@@ -198,13 +203,13 @@ def test_rechaza_una_fecha_que_no_existe(raiz: Path, fecha: str) -> None:
 
 
 def test_rechaza_un_version_py_sin_la_version(raiz: Path) -> None:
-    (raiz / VERSION_PY).write_text('"""Sin versión."""\n', encoding="utf-8")
+    (raiz / VERSION_PY).write_text('"""Sin versión."""\n', encoding="utf-8", newline="")
 
     falla_sin_tocar_nada(raiz, ["0.3.0"], "no se encontró VERSION en src/enrolamiento/_version.py")
 
 
 def test_rechaza_un_version_py_con_la_version_dos_veces(raiz: Path) -> None:
-    (raiz / VERSION_PY).write_text('VERSION = "0.2.0"\nVERSION = "0.2.0"\n', encoding="utf-8")
+    (raiz / VERSION_PY).write_text('VERSION = "0.2.0"\nVERSION = "0.2.0"\n', encoding="utf-8", newline="")
 
     falla_sin_tocar_nada(raiz, ["0.3.0"], "src/enrolamiento/_version.py tiene que traer una vez")
 
