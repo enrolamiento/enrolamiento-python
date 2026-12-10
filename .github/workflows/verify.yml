@@ -136,9 +136,26 @@ jobs:
         env:
           ENROLAMIENTO_DIST: ${{ runner.temp }}/paquete
         run: uv run pytest -p no:cacheprovider tests/test_empaquetado.py
+      # El humo contra Prism (tests/humo/humo.py): Prism sirve los ejemplos del contrato y responde un 4xx a un pedido
+      # que no lo cumple. La misma versión de Prism que los SDK de Node, .NET y PHP.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: inputs.completa
+        with:
+          node-version: 22
+      - name: Start Prism
+        if: inputs.completa
+        run: |
+          npx --yes @stoplight/prism-cli@5.14.2 mock contract/openapi.json -h 127.0.0.1 -p 4010 > "$RUNNER_TEMP/prism.log" 2>&1 &
+          for _ in $(seq 1 120); do
+            if curl -s -o /dev/null http://127.0.0.1:4010/; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/prism.log"
+          exit 1
       # Lo instalado, no el árbol: un venv limpio, fuera del repositorio, con `python -I` (sin el directorio actual
-      # ni PYTHONPATH en sys.path). El wheel, y después el sdist, que se arma de nuevo desde cero.
-      - name: Install the wheel and the sdist in clean venvs
+      # ni PYTHONPATH en sys.path). El wheel, y después el sdist, que se arma de nuevo desde cero. Cada uno corre el
+      # humo contra Prism con el transporte por omisión (urllib), por la red.
+      - name: Install the wheel and the sdist in clean venvs, smoke test against Prism
         if: inputs.completa
         run: |
           esperada="$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' src/enrolamiento/_version.py)"
@@ -158,13 +175,11 @@ jobs:
           assert "site-packages" in enrolamiento.__file__, enrolamiento.__file__
           print("enrolamiento", enrolamiento.VERSION, "desde", enrolamiento.__file__)
           ' "$esperada"
+            "$py" -I "$GITHUB_WORKSPACE/tests/humo/humo.py" --prism http://127.0.0.1:4010
           done
-      # TODO(Task 8): el humo contra Prism con los ejemplos generados, sobre el wheel instalado. Como en ci.yml del
-      # SDK de .NET: setup-node, `npx --yes @stoplight/prism-cli@5.14.2 mock contract/openapi.json -h 127.0.0.1 -p 4010`,
-      # esperar el puerto y correr las pruebas de humo con ENROLAMIENTO_PRISM_URL=http://127.0.0.1:4010.
-      # - name: Smoke test against Prism
-      #   if: inputs.completa
-      #   run: …
+      - name: Prism log
+        if: failure() && inputs.completa
+        run: cat "$RUNNER_TEMP/prism.log" || true
       # Al final, después de todas las pruebas: release.yml publica estos mismos archivos.
       - name: Upload the package
         if: inputs.completa

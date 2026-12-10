@@ -112,6 +112,38 @@ exclude_also = [
     "raise NotImplementedError",
 ]
 
+# --- Mutación --------------------------------------------------------------------------------------------------------
+
+# mutmut sobre el núcleo escrito a mano (mutation.yml, cada semana y a mano). Cómo se corre y los puntajes:
+# CONTRIBUTING.md, «La mutación». Las pruebas son las que ejercitan esos módulos: sin las del generador, el release ni el
+# empaquetado, que corren subprocesos y no tocan el núcleo.
+[tool.mutmut]
+source_paths = ["src"]
+only_mutate = [
+    "src/enrolamiento/_nucleo/clasificador.py",
+    "src/enrolamiento/_nucleo/json_.py",
+    "src/enrolamiento/_nucleo/pedido.py",
+    "src/enrolamiento/_nucleo/reintentos.py",
+    "src/enrolamiento/_nucleo/utf8.py",
+    "src/enrolamiento/_nucleo/validacion.py",
+    "src/enrolamiento/webhooks.py",
+]
+also_copy = ["contract"]
+pytest_add_cli_args_test_selection = [
+    "tests/conformance",
+    "tests/test_bordes.py",
+    "tests/test_clasificador.py",
+    "tests/test_cliente.py",
+    "tests/test_entorno.py",
+    "tests/test_errores.py",
+    "tests/test_json.py",
+    "tests/test_punta_a_punta.py",
+    "tests/test_reintentos.py",
+    "tests/test_sin_secretos.py",
+    "tests/test_utf8.py",
+    "tests/test_webhooks.py",
+]
+
 # --- Tipos ----------------------------------------------------------------------------------------------------------
 
 [tool.mypy]

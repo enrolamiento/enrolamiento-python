@@ -1,0 +1,484 @@
+# La API pública del SDK: lo exportado por enrolamiento, enrolamiento.webhooks y enrolamiento.transporte.
+# Generado por tools/api_publica.py; no se edita a mano: `uv run python tools/api_publica.py --actualizar`.
+
+== enrolamiento
+
+class Ambiente
+    HOMOLOGACION: Final = 0
+    PRODUCCION: Final = 1
+
+class ClasificacionError
+    ADMIN: Final = 2
+    CLIENTE: Final = 3
+    NINGUNO: Final = 0
+    SISTEMA: Final = 1
+
+class ClienteEnrolamiento(GruposDelCliente)
+    __init__(*, usuario: str | None = None, apikey: str | None = None, ambiente: int | None = None, url_base: str | None = None, timeout_ms: int = 65000, max_reintentos: int = 2, espera_maxima_ms: int = 30000, cabeceras: Mapping[str, str | None] | None = None, transporte: Transporte | None = None) -> None
+    URL_DEL_SANDBOX: ClassVar[str] = 'https://sandbox.enrolamiento.cl'
+    VERSION: ClassVar[str]
+    VERSION_DEL_CONTRATO: ClassVar[str]
+    caf: Caf (propiedad)
+    certificaciones: Certificaciones (propiedad)
+    certificados: Certificados (propiedad)
+    empresas: Empresas (propiedad)
+    portabilidad: Portabilidad (propiedad)
+    respaldos: Respaldos (propiedad)
+
+class EnrolamientoError(Exception)
+
+class ErrorDeApi(EnrolamientoError)
+    __init__(*, operacion: str, status: int, codigo: str | None, subcodigo: str | None, mensaje: str, reintentable: str | None, cabeceras: Mapping[str, str], cuerpo: str) -> None
+    cabeceras: dict[str, str]
+    codigo: str | None
+    cuerpo: str
+    mensaje: str
+    operacion: str
+    reintentable: str | None
+    status: int
+    subcodigo: str | None
+    url_de_ayuda: str
+
+class ErrorDeAutenticacion(ErrorDeApi)
+
+class ErrorDeConexion(EnrolamientoError)
+    __init__(*, operacion: str | None, tiempo_agotado: bool, detalle: str | None = None) -> None
+    operacion: str | None
+    tiempo_agotado: bool
+
+class ErrorDeConfiguracion(EnrolamientoError)
+
+class ErrorDeFirma(EnrolamientoError)
+
+class ErrorDeFramework(ErrorDeApi)
+
+class ErrorDeLimite(ErrorDeApi)
+    reintentar_en_ms: int = 60000
+
+class ErrorDeNegocio(ErrorDeApi)
+
+class ErrorDeTiempoAgotado(ErrorDeApi)
+
+class EstadoCertificacion
+    COMPLETADA: Final = 2
+    CREADA: Final = 0
+    EN_PROGRESO: Final = 1
+    ERROR: Final = 3
+
+class EtapaCertificacion
+    COMPLETADA: Final = 4
+    CONFIGURACION_SII: Final = 2
+    DECLARACION_FINAL: Final = 3
+    INGRESO_DATOS: Final = 1
+    VERIFICACION_SII: Final = 0
+
+class OpcionesDeLlamada(TypedDict, total=False)
+    cabeceras: Mapping[str, str]
+    max_reintentos: int
+    timeout_ms: int
+
+class PasoCertificacion
+    INTERCAMBIO: Final = 4
+    MUESTRAS_IMPRESAS: Final = 5
+    NINGUNO: Final = 0
+    POSTULACION: Final = 1
+    PRUEBA: Final = 2
+    SIMULACION: Final = 3
+
+class ReiniciarProceso
+    CERTIFICACION: Final = 0
+    MUESTRAS_IMPRESAS: Final = 1
+    VERIFICACION_SII: Final = 2
+
+class Set
+    SET_BASICO: Final = 33
+    SET_BOLETA_AFECTA: Final = 39
+    SET_BOLETA_EXENTA: Final = 41
+    SET_EXENTO: Final = 34
+    SET_EXPORTACION: Final = 110
+    SET_FACTURA_COMPRA: Final = 46
+    SET_GUIA_DESPACHO: Final = 52
+    SET_LIQUIDACION: Final = 43
+
+URL_DEL_SANDBOX: str = 'https://sandbox.enrolamiento.cl'
+
+VERSION: str
+
+VERSION_DEL_CONTRATO: str
+
+transporte: módulo enrolamiento.transporte
+
+webhooks: módulo enrolamiento.webhooks
+
+== enrolamiento.webhooks
+
+class CabecerasDeWebhook(Protocol)
+    get(clave: str, /) -> str | None
+    items() -> Iterable[tuple[str, str]]
+
+def firmar(cuerpo: bytes | str, secreto: str, fecha: str | None = None) -> dict[str, str]
+
+def verificar(cuerpo_crudo: bytes | str, cabeceras: CabecerasDeWebhook, *, secreto: str | None = None, tolerancia_ms: int = 300000, ahora: int | None = None) -> dict[str, object]
+
+== enrolamiento.transporte
+
+class FallaDeRed(Exception)
+    __init__(*, tiempo_agotado: bool, pudo_enviarse: bool, motivo: Literal['tls'] | None = None) -> None
+    motivo (atributo de instancia)
+    pudo_enviarse (atributo de instancia)
+    tiempo_agotado (atributo de instancia)
+
+class Respuesta
+    __init__(status: int, cabeceras: Mapping[str, str], cuerpo: bytes) -> None
+    cabeceras: Mapping[str, str]
+    cuerpo: bytes
+    status: int
+
+class Transporte(Protocol)
+    enviar(*, metodo: str, url: str, cabeceras: Sequence[tuple[str, str]], cuerpo: bytes | None, timeout_s: float) -> Respuesta
+
+== Los grupos del cliente
+
+cliente.caf  (Caf)
+    anulacion_masiva_anular(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafAnulacionMasivaAnularParams]) -> AnulacionMasivaRestultadoAnular | None
+    anulacion_masiva_listar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafAnulacionMasivaListarParams]) -> ConsultaMasivaRestultadoListar | None
+    anulados(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafAnuladosParams]) -> RestultadoFoliosAnulados | None
+    anular(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafAnularParams]) -> bool | None
+    consulta(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafConsultaParams]) -> RestultadoConsultaFolios | None
+    descargar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafDescargarParams]) -> str | None
+    detalle_folios(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafDetalleFoliosParams]) -> ResultadoDetalleFolios | None
+    detalle_folios_todos(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafDetalleFoliosTodosParams]) -> ResultadoDetalleFolios | None
+    estado_folios(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafEstadoFoliosParams]) -> ResultadoEstadoFolios | None
+    listar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafListarParams]) -> ConsultaMasivaRestultadoListar | None
+    olvidar_memoria(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafOlvidarMemoriaParams]) -> int | None
+    reobtener(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafReobtenerParams]) -> str | None
+    vencidos(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CafVencidosParams]) -> ResultadoCafVencidos | None
+
+cliente.certificaciones  (Certificaciones)
+
+cliente.certificaciones.v1  (CertificacionesV1)
+    actualizar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV1ActualizarParams]) -> bool | None
+    actualizar_casillas_intercambio(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV1ActualizarCasillasIntercambioParams]) -> bool | None
+    buscar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV1BuscarParams]) -> list[Certificacion] | None
+    consultar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV1ConsultarParams]) -> Certificacion | None
+    crear(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV1CrearParams]) -> Certificacion | None
+    declarar_cumplimiento(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV1DeclararCumplimientoParams]) -> bool | None
+    iniciar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV1IniciarParams]) -> bool | None
+    reiniciar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV1ReiniciarParams]) -> bool | None
+    stats(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV1StatsParams]) -> Estadisticas | None
+
+cliente.certificaciones.v2  (CertificacionesV2)
+    actualizar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV2ActualizarParams]) -> bool | None
+    crear(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV2CrearParams]) -> Certificacion | None
+    iniciar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificacionesV2IniciarParams]) -> bool | None
+
+cliente.certificados  (Certificados)
+    descargar_e_cert(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificadosDescargarECertParams]) -> str | None
+    solicitar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificadosSolicitarParams]) -> str | None
+    validar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[CertificadosValidarParams]) -> bool | None
+
+cliente.empresas  (Empresas)
+    datos(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[EmpresasDatosParams]) -> EmpresaInfo | None
+    permisos(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[EmpresasPermisosParams]) -> bool | None
+
+cliente.portabilidad  (Portabilidad)
+    sesiones(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[PortabilidadSesionesParams]) -> SesionDePortabilidad | None
+
+cliente.respaldos  (Respaldos)
+    consultar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[RespaldosConsultarParams]) -> Respaldo | None
+    descargar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[RespaldosDescargarParams]) -> DescargaDeRespaldo | None
+    listar(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[RespaldosListarParams]) -> ListaDeRespaldos | None
+
+== Los parámetros de las operaciones (`**params`) y las formas que usan
+
+class CafAnulacionMasivaAnularParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    consultar_sii: str
+    folioFinal: int (requerido)
+    folioInicial: int (requerido)
+    mensaje: str
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+
+class CafAnulacionMasivaListarParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+
+class CafAnuladosParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+
+class CafAnularParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    cafFinal: int
+    cafInicial: int
+    fin: int (requerido)
+    inicio: int (requerido)
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+
+class CafConsultaParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    mesesVentana: int
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+
+class CafDescargarParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    cantidad: int (requerido)
+    consultar_sii: str
+    descargarCafAntiguos: bool
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+    ultimoFolio: int
+
+class CafDetalleFoliosParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    folioFinal: int (requerido)
+    folioInicial: int (requerido)
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+
+class CafDetalleFoliosTodosParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+
+class CafEstadoFoliosParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    folioFinal: int (requerido)
+    folioInicial: int (requerido)
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+
+class CafListarParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+
+class CafOlvidarMemoriaParams(TypedDict, total=True)
+    rut: str (requerido)
+
+class CafReobtenerParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    descargarCafAntiguos: bool
+    folioInicial: int
+    rut: str (requerido)
+    tipoDocumento: int (requerido)
+
+class CafVencidosParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    continuar: str
+    rut: str (requerido)
+
+class CertificacionesV1ActualizarCasillasIntercambioParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    correoContactoEmpresa: str (requerido)
+    correoContactoSii: str (requerido)
+    rut: str (requerido)
+
+class CertificacionesV1ActualizarParams(TypedDict, total=True)
+    Certificado: Certificado | None
+    Direccion: str | None
+    DireccionRegional: str | None
+    Giro: str | None
+    Productos: list[Producto] | None
+    RazonSocial: str | None
+    Referencia: str | None
+    Servicios: list[Servicio] | None
+    Sets: list[int] | None
+    rut: str (requerido)
+
+class CertificacionesV1BuscarParams(TypedDict, total=True)
+    Estado: str
+    Estapa: str
+    Fecha: str
+    PasoEnSII: str
+    RUT: str
+    cantidadPorPagina: int (requerido)
+    pagina: int (requerido)
+
+class CertificacionesV1ConsultarParams(TypedDict, total=True)
+    rut: str (requerido)
+
+class CertificacionesV1CrearParams(TypedDict, total=True)
+    CertData: str
+    Contrasenna: str
+    Sets: list[int] | None
+    TodosSets: bool
+    rut: str (requerido)
+
+class CertificacionesV1DeclararCumplimientoParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    correoContactoEmpresa: str
+    correoContactoSii: str
+    rut: str (requerido)
+
+class CertificacionesV1IniciarParams(TypedDict, total=True)
+    Certificado: Certificado | None
+    Direccion: str | None
+    DireccionRegional: str | None
+    Giro: str | None
+    Productos: list[Producto] | None
+    RazonSocial: str | None
+    Referencia: str | None
+    Servicios: list[Servicio] | None
+    Sets: list[int] | None
+    rut: str (requerido)
+
+class CertificacionesV1ReiniciarParams(TypedDict, total=True)
+    Certificado: Certificado | None
+    Direccion: str | None
+    DireccionRegional: str | None
+    Giro: str | None
+    Motivo: str | None
+    Paso: int
+    Productos: list[Producto] | None
+    RazonSocial: str | None
+    Referencia: str | None
+    Servicios: list[Servicio] | None
+    Sets: list[int] | None
+    rut: str (requerido)
+
+class CertificacionesV1StatsParams(TypedDict, total=True)
+
+class CertificacionesV2ActualizarParams(TypedDict, total=True)
+    Certificado: Certificado | None
+    Direccion: str | None
+    DireccionRegional: str | None
+    Giro: str | None
+    Productos: list[Producto] | None
+    RazonSocial: str | None
+    Referencia: str | None
+    Servicios: list[Servicio] | None
+    Sets: list[int] | None
+    rut: str (requerido)
+
+class CertificacionesV2CrearParams(TypedDict, total=True)
+    CertData: str
+    Contrasenna: str
+    Sets: list[int] | None
+    TodosSets: bool
+    rut: str (requerido)
+
+class CertificacionesV2IniciarParams(TypedDict, total=True)
+    Certificado: Certificado | None
+    Direccion: str | None
+    DireccionRegional: str | None
+    Giro: str | None
+    Productos: list[Producto] | None
+    RazonSocial: str | None
+    Referencia: str | None
+    Servicios: list[Servicio] | None
+    Sets: list[int] | None
+    rut: str (requerido)
+
+class Certificado(TypedDict, total=False)
+    Contrasenna: str
+    Data: str
+
+class CertificadosDescargarECertParams(TypedDict, total=True)
+    Contrasenna: str | None
+    ContrasennaPfx: str | None
+    Usuario: str | None
+
+class CertificadosSolicitarParams(TypedDict, total=True)
+    Empresa: Empresa | None
+    Subscriptor: Subscriptor | None
+
+class CertificadosValidarParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    actualizar: bool
+    ambiente: Literal[0, 1]
+    rut: str (requerido)
+
+class Empresa(TypedDict, total=False)
+    Area: str | None
+    Ciudad: str
+    Comuna: str
+    Direccion: str
+    Nombre: str
+    Region: str
+    Rut: str
+
+class EmpresasDatosParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    representantes: bool
+    rut: str (requerido)
+
+class EmpresasPermisosParams(TypedDict, total=True)
+    Contrasenna: str
+    Data: str
+    ambiente: Literal[0, 1]
+    rutEmpresa: str (requerido)
+    rutUsuario: str (requerido)
+
+class PortabilidadSesionesParams(TypedDict, total=True)
+    email: str | None
+    escenario: str | None
+    prueba: bool
+    referencia_externa: str | None
+    rut: str (requerido)
+    url_retorno: str | None
+
+class Producto(TypedDict, total=False)
+    Nombre: str | None
+    Precio: int
+
+class RespaldosConsultarParams(TypedDict, total=True)
+    id: str (requerido)
+
+class RespaldosDescargarParams(TypedDict, total=True)
+    id: str (requerido)
+
+class RespaldosListarParams(TypedDict, total=True)
+    rut: str
+
+class Servicio(TypedDict, total=False)
+    Nombre: str | None
+    Precio: int
+
+class Subscriptor(TypedDict, total=False)
+    ApeMaterno: str | None
+    ApePaterno: str
+    Ciudad: str
+    Comuna: str
+    CopiaCedula: str
+    Correo: str
+    Direccion: str
+    Nombre: str
+    Region: str
+    Rut: str
+    Serie: str
+    Telefono: str

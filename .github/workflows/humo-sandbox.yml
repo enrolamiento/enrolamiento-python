@@ -1,0 +1,46 @@
+name: Sandbox smoke test
+
+# El humo contra el sandbox público (URL_DEL_SANDBOX): `certificaciones.v1.stats()` con credenciales de prueba, lo que
+# hace un integrador sin cuenta (README, «Probar sin cuenta»). El sandbox es compartido (5 llamadas por segundo): una
+# sola llamada, una vez por noche, y a mano desde Actions; nunca en un push ni en un pull request.
+#
+# A diferencia del SDK de PHP, este job FALLA si el sandbox falla: una corrida programada en rojo le llega por correo a
+# quien la mantiene, y un sandbox caído es justo lo que hay que saber. No usa secretos: el sandbox acepta cualquier
+# usuario y APIKey (las de prueba están en tests/humo/humo.py). Cómo se corre en local: CONTRIBUTING.md, «El humo».
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: humo-sandbox
+  cancel-in-progress: false
+
+jobs:
+  sandbox:
+    name: Smoke test against the sandbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      UV_PYTHON: '3.15'
+      UV_PYTHON_PREFERENCE: only-managed
+      UV_LOCKED: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.13
+          enable-cache: false
+      # Solo el SDK, sin las herramientas de desarrollo: lo que instalaría un integrador.
+      - name: Install the SDK
+        run: uv sync --no-dev
+      - name: Smoke test
+        run: uv run --no-dev python -I tests/humo/humo.py --sandbox
