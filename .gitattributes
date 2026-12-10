@@ -1,0 +1,5 @@
+# Todo el texto del repositorio va con LF, también en un checkout en Windows: el generador, `preparar` y las
+# pruebas comparan bytes, y la CI de Windows no puede depender de `core.autocrlf`.
+* text=auto eol=lf
+*.pfx binary
+*.zip binary

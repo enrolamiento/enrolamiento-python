@@ -320,7 +320,7 @@ def test_principal_sin_argumentos_o_variables_sale_con_2(
 def test_la_linea_de_comandos_sin_token_sale_con_2() -> None:
     entorno = {k: v for k, v in os.environ.items() if k not in {"GH_TOKEN", "GITHUB_REPOSITORY"}}
     resultado = subprocess.run(
-        [sys.executable, "-I", str(SCRIPT), "borrar", "v0.0.0-prueba.1"],
+        [sys.executable, "-X", "utf8", "-I", str(SCRIPT), "borrar", "v0.0.0-prueba.1"],
         capture_output=True,
         text=True,
         check=False,
@@ -334,7 +334,7 @@ def test_la_linea_de_comandos_sin_token_sale_con_2() -> None:
 def test_la_linea_de_comandos_rechaza_sin_red_lo_que_no_es_de_prueba() -> None:
     entorno = {**os.environ, "GH_TOKEN": "t", "GITHUB_REPOSITORY": "a/b", "GITHUB_API_URL": "https://127.0.0.1:9"}
     resultado = subprocess.run(
-        [sys.executable, "-I", str(SCRIPT), "borrar", "v0.1.0"],
+        [sys.executable, "-X", "utf8", "-I", str(SCRIPT), "borrar", "v0.1.0"],
         capture_output=True,
         text=True,
         check=False,

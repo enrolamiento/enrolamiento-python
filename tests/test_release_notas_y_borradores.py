@@ -48,7 +48,11 @@ Sin fecha.
 
 def _correr(script: Path, *argumentos: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-I", str(script), *argumentos], capture_output=True, text=True, check=False, encoding="utf-8"
+        [sys.executable, "-X", "utf8", "-I", str(script), *argumentos],
+        capture_output=True,
+        text=True,
+        check=False,
+        encoding="utf-8",
     )
 
 

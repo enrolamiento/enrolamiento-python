@@ -599,7 +599,11 @@ def test_principal_sale_con_2_con_una_carpeta_vacia_o_que_no_existe(
 
 def test_la_linea_de_comandos_sin_argumentos_sale_con_2() -> None:
     resultado = subprocess.run(
-        [sys.executable, "-I", str(SCRIPT), VERSION], capture_output=True, text=True, check=False, encoding="utf-8"
+        [sys.executable, "-X", "utf8", "-I", str(SCRIPT), VERSION],
+        capture_output=True,
+        text=True,
+        check=False,
+        encoding="utf-8",
     )
     assert resultado.returncode == 2
     assert resultado.stderr.startswith("Uso:")
@@ -607,7 +611,7 @@ def test_la_linea_de_comandos_sin_argumentos_sale_con_2() -> None:
 
 def test_la_linea_de_comandos_rechaza_una_version_mal_formada_sin_usar_la_red() -> None:
     resultado = subprocess.run(
-        [sys.executable, "-I", str(SCRIPT), "1.0", COMMIT],
+        [sys.executable, "-X", "utf8", "-I", str(SCRIPT), "1.0", COMMIT],
         capture_output=True,
         text=True,
         check=False,

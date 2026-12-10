@@ -53,7 +53,7 @@ def raiz(tmp_path: Path) -> Path:
 
 
 def correr(raiz: Path | None, *argumentos: str) -> subprocess.CompletedProcess[str]:
-    comando = [sys.executable, "-I", str(HERRAMIENTA), *argumentos]
+    comando = [sys.executable, "-X", "utf8", "-I", str(HERRAMIENTA), *argumentos]
     if raiz is not None:
         comando += ["--raiz", str(raiz)]
     return subprocess.run(comando, capture_output=True, text=True, encoding="utf-8", check=False)
