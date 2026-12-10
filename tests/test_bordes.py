@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import UTC, datetime, tzinfo
 
 import pytest
 
-from enrolamiento import ErrorDeFramework
+from enrolamiento import ErrorDeFirma, ErrorDeFramework, webhooks
 from enrolamiento._nucleo import validacion
 from enrolamiento._nucleo.clasificador import MENSAJE_SIN_TEXTO, clasificar
 from enrolamiento._nucleo.json_ import leer_json_utf8_estricto
@@ -224,3 +225,42 @@ def test_un_message_en_blanco_del_framework_es_el_mensaje_por_omision() -> None:
 
     assert isinstance(error, ErrorDeFramework)
     assert error.mensaje == MENSAJE_SIN_TEXTO
+
+
+# --- Webhooks: el último día de cada mes y los milisegundos de la fecha que firma ---
+
+
+@pytest.mark.parametrize(
+    ("fecha", "es_fecha"),
+    [
+        ("2028-02-29T00:00:00Z", True),  # bisiesto
+        ("2028-02-30T00:00:00Z", False),
+        ("2026-02-28T00:00:00Z", True),
+        ("2026-02-29T00:00:00Z", False),
+        ("2026-01-31T00:00:00Z", True),
+        ("2026-01-32T00:00:00Z", False),
+        ("2026-04-30T00:00:00Z", True),
+        ("2026-04-31T00:00:00Z", False),
+    ],
+)
+def test_el_ultimo_dia_de_cada_mes_en_la_fecha_de_un_webhook(fecha: str, es_fecha: bool) -> None:
+    cuerpo = b'{"id":"evt_1","evento":"certificacion.finalizada"}'
+    cabeceras = webhooks.firmar(cuerpo, "secreto", fecha)
+    instante = int(datetime.fromisoformat(fecha[:10]).replace(tzinfo=UTC).timestamp() * 1000) if es_fecha else 0
+
+    if es_fecha:
+        assert webhooks.verificar(cuerpo, cabeceras, secreto="secreto", ahora=instante)["id"] == "evt_1"
+    else:
+        with pytest.raises(ErrorDeFirma, match="no es una fecha legible"):
+            webhooks.verificar(cuerpo, cabeceras, secreto="secreto", ahora=instante)
+
+
+def test_firmar_sin_fecha_pone_los_milisegundos_de_ahora(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Reloj(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> Reloj:
+            return cls(2026, 11, 30, 12, 0, 0, 999999, tzinfo=tz)
+
+    monkeypatch.setattr("enrolamiento.webhooks.datetime", Reloj)
+
+    assert webhooks.firmar(b"{}", "secreto")["X-Enrolamiento-Fecha"] == "2026-11-30T12:00:00.999Z"

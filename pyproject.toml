@@ -131,6 +131,7 @@ only_mutate = [
 also_copy = ["contract"]
 pytest_add_cli_args_test_selection = [
     "tests/conformance",
+    "tests/test_bordes.py",
     "tests/test_clasificador.py",
     "tests/test_cliente.py",
     "tests/test_entorno.py",
