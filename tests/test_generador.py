@@ -51,7 +51,7 @@ def valor_de_enum(nombre: str, valor: object) -> Json:
 
 def correr(*argumentos: str) -> tuple[str, int]:
     proceso = subprocess.run(
-        [sys.executable, "-I", str(GENERADOR), *argumentos],
+        [sys.executable, "-X", "utf8", "-I", str(GENERADOR), *argumentos],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -498,7 +498,11 @@ def test_el_catalogo_minimo_genera_un_paquete_que_funciona(tmp_path: Path) -> No
         """
     )
     proceso = subprocess.run(
-        [sys.executable, "-I", "-c", programa, str(raiz)], capture_output=True, text=True, encoding="utf-8", check=False
+        [sys.executable, "-X", "utf8", "-I", "-c", programa, str(raiz)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
     )
 
     assert proceso.stdout.strip() == "bien", proceso.stdout + proceso.stderr
@@ -968,7 +972,7 @@ numero: int = cliente.caf.descargar(rut="1", tipoDocumento=33, cantidad=1)  # ma
 
 
 def _herramienta(modulo: str) -> None:
-    proceso = subprocess.run([sys.executable, "-c", f"import {modulo}"], capture_output=True, check=False)
+    proceso = subprocess.run([sys.executable, "-X", "utf8", "-c", f"import {modulo}"], capture_output=True, check=False)
     assert proceso.returncode == 0, f"Falta {modulo}: instale las dependencias de desarrollo (uv sync)."
 
 
@@ -977,6 +981,8 @@ def mypy(raiz: Path, *rutas: Path) -> str:
     proceso = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-m",
             "mypy",
             "--strict",
@@ -1004,7 +1010,7 @@ def pyright(raiz: Path, *rutas: Path) -> str:
         json.dumps({"typeCheckingMode": "strict", "pythonVersion": "3.11", "extraPaths": [str(raiz)]}), encoding="utf-8"
     )
     proceso = subprocess.run(
-        [sys.executable, "-m", "pyright", "-p", str(configuracion), *map(str, rutas)],
+        [sys.executable, "-X", "utf8", "-m", "pyright", "-p", str(configuracion), *map(str, rutas)],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -1018,7 +1024,8 @@ def lineas_con_error(salida: str, archivo: Path) -> set[int]:
     lineas: set[int] = set()
     for linea in salida.splitlines():
         nombres = f"(?:{re.escape(str(archivo))}|{re.escape(archivo.name)})"
-        coincidencia = re.match(rf"\s*{nombres}:(\d+):(?:\d+)?:? ?-? ?error", linea)
+        # En Windows, pyright escribe la unidad en minúscula (`c:\\...`): la ruta se compara sin mayúsculas.
+        coincidencia = re.match(rf"\s*{nombres}:(\d+):(?:\d+)?:? ?-? ?error", linea, re.IGNORECASE)
         if coincidencia:
             lineas.add(int(coincidencia.group(1)))
     return lineas

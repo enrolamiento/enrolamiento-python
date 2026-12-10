@@ -19,6 +19,7 @@ import inspect
 import json
 import re
 import sys
+import types
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -299,9 +300,16 @@ def entorno(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> TransporteDeEjem
 
 @pytest.mark.parametrize("bloque", EJECUTABLES, ids=[b.nombre for b in EJECUTABLES])
 def test_el_bloque_se_ejecuta(
-    bloque: Bloque, entorno: TransporteDeEjemplos, capsys: pytest.CaptureFixture[str]
+    bloque: Bloque,
+    entorno: TransporteDeEjemplos,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    espacio: dict[str, Any] = {"__name__": "__readme__"}
+    # El bloque corre como un módulo registrado: `dataclasses` busca el módulo de la clase en `sys.modules`
+    # (hasta 3.14 falla si no está).
+    modulo = types.ModuleType("__readme__")
+    monkeypatch.setitem(sys.modules, "__readme__", modulo)
+    espacio: dict[str, Any] = modulo.__dict__
 
     exec(compile(bloque.codigo, bloque.nombre, "exec"), espacio)  # noqa: S102 — el código es el del README
 

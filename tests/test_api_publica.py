@@ -84,7 +84,11 @@ def test_la_foto_no_lleva_la_version_ni_nada_privado() -> None:
 )
 def test_la_herramienta_por_la_linea_de_comandos(argumentos: list[str], codigo: int) -> None:
     proceso = subprocess.run(
-        [sys.executable, str(HERRAMIENTA), *argumentos], capture_output=True, text=True, encoding="utf-8", check=False
+        [sys.executable, "-X", "utf8", str(HERRAMIENTA), *argumentos],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
     )
 
     assert proceso.returncode == codigo, proceso.stderr
