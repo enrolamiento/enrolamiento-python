@@ -1,0 +1,384 @@
+name: Release
+
+# Publica una versión en PyPI, crea su etiqueta vX.Y.Z y deja el borrador de GitHub Release. Se corre a mano desde
+# Actions sobre `main`, con la versión (RELEASING.md).
+#
+# PyPI lo autentica con la publicación de confianza (OIDC): no hay token de PyPI en este repositorio. El publicador de
+# confianza de PyPI nombra este repositorio, este archivo (`release.yml`) y el environment `release`: renombrar el
+# archivo o el environment la rompe. PyPI no tiene versiones en espera, así que el paso humano es la aprobación del
+# environment. La publicación sube las atestaciones de PEP 740, firmadas con un certificado de Fulcio que declara el
+# commit de la ejecución.
+#
+# - `checks`, `suite` y `verify` comprueban el commit exacto que se publica, sin ver ningún secreto. `checks`, antes
+#   de probar nada: la forma de la versión, la rama, que la etiqueta no exista, que la versión sea la de
+#   src/enrolamiento/_version.py, el título con fecha en CHANGELOG.md y que PyPI no tenga ya esa versión de otro
+#   commit; deja las notas en el artifact `notas` y los dos scripts que corre `release` en el artifact `herramientas`.
+#   `suite` corre sobre ese commit verify.yml, el mismo flujo que llama ci.yml, en la matriz de la CI; la celda
+#   completa (3.11 en Ubuntu) arma el wheel y el sdist reproducibles y los sube como el artifact `paquete`. `verify`
+#   comprueba que la suite probó ese commit, que el paquete es el de la versión, y lo compara con PyPI (sha256 y
+#   commit de la procedencia), todavía sin secretos.
+# - `release` corre en el environment `release` y espera a un revisor obligatorio. Es un solo job, para que haya una
+#   sola aprobación, y no baja el repositorio ni corre su código: los scripts que corre son los del mismo commit, sin
+#   dependencias, del artifact `herramientas` (tools/release/paquete_publicado.py y tools/release/etiqueta.py, con sus
+#   pruebas en tests/). En este orden: pide el token de instalación de la GitHub App `enrolamiento-etiquetas` y
+#   comprueba que alcanza solo a este repositorio (lo que falla por configuración falla acá, antes de lo
+#   irreversible); vuelve a comparar con PyPI; sube a PyPI el wheel y el sdist que probó `suite`, con
+#   `pypa/gh-action-pypi-publish` y sus atestaciones; crea la etiqueta anotada sobre el commit probado; deja el
+#   borrador de GitHub Release con las notas.
+#
+# Publica antes de etiquetar: la regla de etiquetas no deja borrar una, y una etiqueta creada antes de que PyPI
+# rechace el paquete dejaría la versión quemada sin publicar nada. Se puede volver a correr `release` (Re-run failed
+# jobs) después de cualquier falla: si PyPI ya tiene la versión, sigue solo si sus archivos tienen los mismos sha256
+# que los del artifact y su procedencia declara el commit probado (si faltan archivos, sube solo esos); si la etiqueta
+# ya existe, sigue solo si apunta a ese commit; si el borrador ya existe, no crea otro. Nunca mueve una etiqueta ni
+# reemplaza un archivo publicado.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión X.Y.Z, sin la v: la de src/enrolamiento/_version.py, con su título fechado en CHANGELOG.md'
+        required: true
+        type: string
+
+# Cada job pide sus permisos; nada a nivel del flujo.
+permissions: {}
+
+# Una publicación a la vez; la segunda espera, no cancela a la primera.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Release checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      # El mensaje no repite la versión: todavía no se validó, y un valor cualquiera no va en un comando `::error::`.
+      - name: The version is X.Y.Z and the run is on main
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo '::error::La versión tiene que ser X.Y.Z (por ejemplo 0.1.0), sin la v ni sufijos.'
+            exit 1
+          fi
+          if [ "$GITHUB_REF" != 'refs/heads/main' ]; then
+            echo '::error::Corra el flujo sobre main («Use workflow from: main»).'
+            exit 1
+          fi
+      # github.sha, no `main`: el commit de main al lanzar el flujo, el que muestra la ejecución. Si alguien pushea a
+      # main mientras tanto, se publica y se etiqueta igual lo que se probó.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Commit to release
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # Antes de probar nada. Sin credenciales: el repositorio es público. `release` vuelve a mirar al etiquetar.
+      - name: The tag does not exist yet
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/v$VERSION"
+          estado=$?
+          set -e
+          if [ "$estado" -eq 0 ]; then
+            echo "::error::La etiqueta v$VERSION ya existe y no se mueve: publique otra versión (RELEASING.md)."
+            exit 1
+          fi
+          if [ "$estado" -ne 2 ]; then
+            echo '::error::No se pudo consultar las etiquetas del repositorio.'
+            exit 1
+          fi
+      # Los scripts de tools/release usan solo la biblioteca estándar de Python 3.11 o más nuevo: el python3 del
+      # runner alcanza, sin instalar nada. `-I`: ni el directorio actual ni PYTHONPATH en sys.path.
+      - name: The runner has Python 3.11 or newer
+        run: python3 -I -c 'import sys; print(sys.version); sys.exit(sys.version_info < (3, 11))'
+      - name: The version is the one in _version.py
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          paquete="$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' src/enrolamiento/_version.py)"
+          if [ "$paquete" != "$VERSION" ]; then
+            echo "::error::La versión $VERSION no es la de src/enrolamiento/_version.py ($paquete): corra tools/preparar.py (RELEASING.md)."
+            exit 1
+          fi
+      - name: The CHANGELOG has the version with its date
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python3 -I tools/release/notas.py --verificar "$VERSION"
+      - name: Notes from the CHANGELOG section of the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/notas"
+          python3 -I tools/release/notas.py "$VERSION" > "$RUNNER_TEMP/notas/notas.md"
+      # Antes de pedir la aprobación: si PyPI ya tiene la versión de otro commit, falla acá. `mismo-commit` es volver
+      # a correr el flujo entero después de que una corrida anterior publicó y no llegó a etiquetar. Los sha256 se
+      # comparan en `verify`, cuando ya está el paquete.
+      - name: PyPI does not have the version from another commit
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: python3 -I tools/release/paquete_publicado.py "$VERSION" "$SHA"
+      # Lo que `release` corre sin bajar el repositorio: los dos scripts de este mismo commit, sin dependencias. La
+      # aprobación de `release` tiene que llegar dentro de estos 7 días, los mismos del artifact `paquete`.
+      - name: Upload the release scripts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: herramientas
+          path: |
+            tools/release/paquete_publicado.py
+            tools/release/etiqueta.py
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload the notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notas
+          path: ${{ runner.temp }}/notas/notas.md
+          if-no-files-found: error
+          retention-days: 7
+
+  # La verificación de la integración continua (verify.yml) sobre el commit de `checks`, en la matriz de ci.yml sin la
+  # celda informativa (3.15t). La celda completa (3.11 en Ubuntu) arma el wheel y el sdist y los sube como el artifact
+  # `paquete`, que `release` publica sin armar otro. Todas las celdas prueban el mismo `ref`, así que el `sha` que
+  # devuelve la matriz (el de la última celda que termina) es el mismo.
+  suite:
+    name: Suite
+    needs: checks
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { python: '3.11', sistema: ubuntu-latest, completa: true }
+          - { python: '3.12', sistema: ubuntu-latest, completa: false }
+          - { python: '3.13', sistema: ubuntu-latest, completa: false }
+          - { python: '3.14', sistema: ubuntu-latest, completa: false }
+          - { python: '3.15', sistema: ubuntu-latest, completa: false }
+          - { python: '3.11', sistema: windows-latest, completa: false }
+          - { python: '3.15', sistema: windows-latest, completa: false }
+    uses: ./.github/workflows/verify.yml
+    permissions:
+      contents: read
+    with:
+      python: ${{ matrix.python }}
+      sistema: ${{ matrix.sistema }}
+      completa: ${{ matrix.completa }}
+      ref: ${{ needs.checks.outputs.sha }}
+
+  # `release` depende solo de este job: llega a él solo si `checks` y `suite` pasaron, con el commit que la suite
+  # probó y el paquete que armó. Sin secretos ni permisos: solo baja artifacts y consulta PyPI.
+  verify:
+    name: Verify the commit and the package
+    needs: [checks, suite]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    outputs:
+      sha: ${{ needs.checks.outputs.sha }}
+      huella: ${{ steps.paquete.outputs.huella }}
+    steps:
+      - name: The suite tested the commit to release
+        env:
+          SHA: ${{ needs.checks.outputs.sha }}
+          SHA_SUITE: ${{ needs.suite.outputs.sha }}
+        run: |
+          if [ -z "$SHA" ] || [ "$SHA" != "$SHA_SUITE" ]; then
+            echo "::error::La suite probó $SHA_SUITE y no el commit a publicar ($SHA)."
+            exit 1
+          fi
+          echo "Probado: $SHA"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: paquete
+          path: ${{ runner.temp }}/paquete
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: herramientas
+          path: ${{ runner.temp }}/herramientas
+      # Solo el wheel y el sdist de la versión, y cada uno declara esa versión. La huella (el sha256 de la lista de
+      # sha256) la vuelve a calcular `release` sobre lo que baja, para publicar exactamente esto.
+      - name: The package is the version, as the suite built it
+        id: paquete
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          cd "$RUNNER_TEMP/paquete"
+          wheel="enrolamiento-$VERSION-py3-none-any.whl"
+          sdist="enrolamiento-$VERSION.tar.gz"
+          if [ "$(find . -type f | LC_ALL=C sort | tr '\n' ' ')" != "./$wheel ./$sdist " ]; then
+            echo "::error::El artifact paquete tiene que traer solo $wheel y $sdist."
+            find . -type f
+            exit 1
+          fi
+          if ! unzip -p "$wheel" "enrolamiento-$VERSION.dist-info/METADATA" | grep -qx "Version: $VERSION"; then
+            echo "::error::El wheel no declara la versión $VERSION."
+            exit 1
+          fi
+          if ! tar -xOzf "$sdist" "enrolamiento-$VERSION/PKG-INFO" | grep -qx "Version: $VERSION"; then
+            echo "::error::El sdist no declara la versión $VERSION."
+            exit 1
+          fi
+          sha256sum -- "$sdist" "$wheel" | tee "$RUNNER_TEMP/sumas"
+          echo "huella=$(sha256sum < "$RUNNER_TEMP/sumas" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      # Antes de pedir la aprobación, la misma comparación que `release` hace antes de publicar: si PyPI ya tiene la
+      # versión con otros bytes o de otro commit, falla acá.
+      - name: PyPI does not have a different package for the version
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ needs.checks.outputs.sha }}
+        run: python3 -I "$RUNNER_TEMP/herramientas/paquete_publicado.py" "$VERSION" "$SHA" "$RUNNER_TEMP/paquete"
+
+  release:
+    name: Publish to PyPI, tag and draft the release
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Espera a un revisor obligatorio. El publicador de confianza de PyPI acepta solo tokens de este environment, y la
+    # clave de la App es un secreto suyo: no existe antes de la aprobación ni en ningún otro job.
+    environment: release
+    permissions:
+      id-token: write # la publicación de confianza en PyPI y las atestaciones (PEP 740)
+    steps:
+      # El environment ya admite solo `main`. El commit es github.sha, el de la ejecución, el que declarará el
+      # certificado de las atestaciones; tiene que ser el que `verify` probó.
+      #
+      # En los pasos `run` de este job, las variables con que se pide el token de OIDC van vacías: solo la acción de
+      # PyPI lo necesita (tests/test_release_flujos.py lo comprueba).
+      - name: The run is on main, on the tested commit
+        env:
+          SHA: ${{ github.sha }}
+          SHA_PROBADO: ${{ needs.verify.outputs.sha }}
+          ACTIONS_ID_TOKEN_REQUEST_URL: ''
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ''
+        run: |
+          if [ "$GITHUB_REF" != 'refs/heads/main' ]; then
+            echo '::error::Corra el flujo sobre main («Use workflow from: main»).'
+            exit 1
+          fi
+          if [ "$SHA" != "$SHA_PROBADO" ]; then
+            echo "::error::El commit de la ejecución ($SHA) no es el que probó verify ($SHA_PROBADO)."
+            exit 1
+          fi
+      # Primero lo que puede fallar por configuración, antes de lo irreversible. Fijada por commit: este paso recibe
+      # la clave privada de la App. Si la App no está instalada en este repositorio o la instalación no tiene
+      # `contents: write`, GitHub no emite el token (422) y el job falla acá, sin publicar nada. El token vence en una
+      # hora y el paso posterior de la acción lo revoca al terminar el job.
+      - name: Installation token of the tag App
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          # Solo este repositorio y solo contenido, aunque la App llegue a estar instalada en otro.
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+      # No se mira el campo `permissions` de la respuesta: con un token de instalación, GitHub lo informa todo en
+      # false. El permiso de escritura lo prueba que el paso anterior obtuvo el token.
+      - name: The token reaches only this repository
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          ACTIONS_ID_TOKEN_REQUEST_URL: ''
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ''
+        run: |
+          repositorios="$(gh api /installation/repositories --jq '[.repositories[].full_name] | join(" ")')"
+          if [ "$repositorios" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::El token tendría que alcanzar solo a $GITHUB_REPOSITORY, y alcanza a: $repositorios."
+            exit 1
+          fi
+      # En `dist/`, la carpeta que sube la acción de PyPI; los scripts y las notas, fuera de ella.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: paquete
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: herramientas
+          path: ${{ runner.temp }}/herramientas
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notas
+          path: ${{ runner.temp }}/notas
+      - name: The package is the one verify checked
+        env:
+          VERSION: ${{ inputs.version }}
+          HUELLA: ${{ needs.verify.outputs.huella }}
+          ACTIONS_ID_TOKEN_REQUEST_URL: ''
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ''
+        run: |
+          cd dist
+          sdist="enrolamiento-$VERSION.tar.gz"
+          wheel="enrolamiento-$VERSION-py3-none-any.whl"
+          if [ "$(find . -type f | LC_ALL=C sort | tr '\n' ' ')" != "./$wheel ./$sdist " ]; then
+            echo "::error::dist tiene que traer solo $wheel y $sdist."
+            exit 1
+          fi
+          if [ -z "$HUELLA" ] || [ "$(sha256sum -- "$sdist" "$wheel" | sha256sum | cut -d ' ' -f 1)" != "$HUELLA" ]; then
+            echo '::error::El paquete no es el que comprobó verify.'
+            exit 1
+          fi
+          sha256sum -- "$sdist" "$wheel"
+      # Si PyPI ya tiene la versión (el job se cortó después de publicar, o entre un archivo y otro), sigue solo con
+      # los mismos sha256 y el mismo commit en la procedencia; si no, paquete_publicado.py falla con el motivo.
+      - name: What PyPI has of the version
+        id: pypi
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ needs.verify.outputs.sha }}
+          ACTIONS_ID_TOKEN_REQUEST_URL: ''
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ''
+        run: |
+          python3 -I -c 'import sys; sys.exit(sys.version_info < (3, 11))'
+          estado="$(python3 -I "$RUNNER_TEMP/herramientas/paquete_publicado.py" "$VERSION" "$SHA" dist)"
+          case "$estado" in
+            ausente) ;;
+            incompleta) echo "::notice::PyPI tiene una parte de $VERSION, de $SHA: se suben los archivos que faltan." ;;
+            completa) echo "::notice::PyPI ya tiene $VERSION completa, de $SHA (una corrida anterior): no se vuelve a subir." ;;
+            *) echo "::error::Estado inesperado de PyPI: «$estado»."; exit 1 ;;
+          esac
+          echo "estado=$estado" >> "$GITHUB_OUTPUT"
+      # Fijada por commit: cambia el token de OIDC de este job por un token de PyPI de corta vida, firma cada archivo
+      # con sigstore (las atestaciones de PEP 740, cuyo certificado declara github.sha) y los sube con twine. Con la
+      # versión incompleta en PyPI, `skip-existing` saltea los archivos que ya están: el paso anterior comprobó que son
+      # estos mismos.
+      - name: Publish to PyPI
+        if: steps.pypi.outputs.estado == 'ausente' || steps.pypi.outputs.estado == 'incompleta'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          attestations: true
+          skip-existing: ${{ steps.pypi.outputs.estado == 'incompleta' }}
+          print-hash: true
+      # Etiqueta anotada: primero el objeto de la etiqueta, después la referencia, reintentando ante errores de red y
+      # 5xx. Si la etiqueta ya existe sobre este commit (el job se cortó después de etiquetar), la deja; si existe
+      # sobre otro, falla y no la mueve.
+      - name: Create the annotated tag
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ needs.verify.outputs.sha }}
+          ACTIONS_ID_TOKEN_REQUEST_URL: ''
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ''
+        run: python3 -I "$RUNNER_TEMP/herramientas/etiqueta.py" crear "v$VERSION" "$SHA" "enrolamiento $VERSION"
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ inputs.version }}
+          ACTIONS_ID_TOKEN_REQUEST_URL: ''
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ''
+        run: |
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json tagName > /dev/null 2>&1; then
+            echo "::notice::El GitHub Release v$VERSION ya existe (una corrida anterior): no se crea otro."
+            exit 0
+          fi
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "v$VERSION" --notes-file "$RUNNER_TEMP/notas/notas.md"
