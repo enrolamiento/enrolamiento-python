@@ -120,7 +120,7 @@ export ENROLAMIENTO_VECTORES=~/sdk-conformance/vectors
 ```
 
 La integración continua los fija por `ref` en el paso «Conformance vectors» de `.github/workflows/verify.yml`; hoy es
-el SHA de la rama `vectors-v4`, hasta que exista la etiqueta. `.github/workflows/mutation.yml` repite el mismo `ref`,
+la etiqueta `vectors-v4`. `.github/workflows/mutation.yml` repite el mismo `ref`,
 y `tests/test_flujos.py` exige que sean iguales. Para subirlo (una etiqueta nueva, `vectors-v5`):
 
 1. Corra las pruebas en local con esa etiqueta y arregle lo que falle.

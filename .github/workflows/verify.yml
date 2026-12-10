@@ -83,7 +83,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: enrolamiento/sdk-conformance
-          ref: a9dcd3e947db8212bded4592ddebecd20b362a05 # vectors-v4 branch; pin the vectors-v4 tag once it exists
+          ref: vectors-v4
           path: sdk-conformance
           persist-credentials: false
       - name: Install the development tools (uv.lock)
