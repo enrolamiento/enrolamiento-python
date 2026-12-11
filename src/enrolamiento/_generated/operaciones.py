@@ -1,5 +1,5 @@
 # Generado por tools/generate.py desde contract/catalog.json. No editar.
-"""Las 34 operaciones del contrato 1.19.0, por `operationId`.
+"""Las 34 operaciones del contrato 1.20.0, por `operationId`.
 
 Los alias (`x-alias-de`) no están. Los parámetros que van en una cabecera se llaman como la cabecera, sin `X-` y en
 snake_case (guía 1); los demás conservan el nombre del contrato.
@@ -11,7 +11,7 @@ from typing import Final
 
 from enrolamiento._nucleo.operacion import Operacion, Parametro, Reintentable
 
-VERSION_DEL_CONTRATO: Final = "1.19.0"
+VERSION_DEL_CONTRATO: Final = "1.20.0"
 """`info.version` del contrato del que se generó este SDK."""
 
 _TODAS: Final[dict[str, Operacion]] = {
@@ -269,12 +269,14 @@ _TODAS: Final[dict[str, Operacion]] = {
                 "FUNCION_NO_VERIFICABLE",
                 "RESP_HTTP_ERROR",
                 "SEC_USER_NOT_AUTHENTICATED",
+                "SII_TIMBRAJE_NO_DISPONIBLE",
                 "UKN",
             ),
             nunca=(
                 "AUT_COMP_ACTIVITIES_VERIFICATION",
                 "AUT_COMP_OR_REP_SITUATION",
                 "AUT_DOCTYPE_NOT_AUTHORIZED",
+                "AUT_FOLIOS_SUFICIENTES",
                 "CAF_DENIED_SII_EXCEED",
                 "CAF_DENIED_SII_NOTENOUGH",
                 "CERT_AUTH_NOT_CONFIGURED",

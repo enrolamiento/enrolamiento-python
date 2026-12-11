@@ -80,7 +80,7 @@ def error_de(funcion: Callable[..., object], *args: object, **kwargs: object) ->
 
 def test_las_constantes_de_clase() -> None:
     assert ClienteEnrolamiento.VERSION == enrolamiento.VERSION
-    assert ClienteEnrolamiento.VERSION_DEL_CONTRATO == enrolamiento.VERSION_DEL_CONTRATO == "1.19.0"
+    assert ClienteEnrolamiento.VERSION_DEL_CONTRATO == enrolamiento.VERSION_DEL_CONTRATO == "1.20.0"
     assert ClienteEnrolamiento.URL_DEL_SANDBOX == "https://sandbox.enrolamiento.cl"
 
 
