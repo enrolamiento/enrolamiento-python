@@ -22,7 +22,7 @@ CHANGELOG = """\
 
 ## Sin publicar
 
-## 0.2.0 - 2026-12-10
+## 1.2.3 - 2026-12-10
 
 ### Agregado
 
@@ -66,7 +66,7 @@ def raiz(tmp_path: Path) -> Path:
 
 
 def test_las_notas_son_la_seccion_sin_su_titulo(raiz: Path) -> None:
-    resultado = _correr(NOTAS, "0.2.0", "--raiz", str(raiz))
+    resultado = _correr(NOTAS, "1.2.3", "--raiz", str(raiz))
     assert resultado.returncode == 0, resultado.stderr
     assert resultado.stdout == "### Agregado\n\n- Algo nuevo.\n\n```md\n## 9.9.9 - 2026-01-01\n```\n"
 
@@ -77,7 +77,7 @@ def test_las_notas_con_fin_de_linea_crlf(raiz: Path) -> None:
     assert resultado.stdout == "Primera versión.\n"
 
 
-@pytest.mark.parametrize("version", ["0.2.0", "4.5.6"])
+@pytest.mark.parametrize("version", ["1.2.3", "4.5.6"])
 def test_verificar_una_version_fechada(raiz: Path, version: str) -> None:
     resultado = _correr(NOTAS, "--verificar", version, "--raiz", str(raiz))
     assert resultado.returncode == 0, resultado.stderr
@@ -112,7 +112,7 @@ def test_un_changelog_que_no_esta_falla(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "argumentos", [[], ["v4.5.6"], ["0.1"], ["4.5.6", "0.2.0"], ["4.5.6", "--raiz"], ["--verificar"]]
+    "argumentos", [[], ["v4.5.6"], ["0.1"], ["4.5.6", "1.2.3"], ["4.5.6", "--raiz"], ["--verificar"]]
 )
 def test_notas_con_argumentos_que_no_sirven_sale_con_2(argumentos: list[str]) -> None:
     resultado = _correr(NOTAS, *argumentos)
@@ -161,20 +161,20 @@ def test_publica_el_borrador_cuya_version_esta_en_pypi_y_cuya_etiqueta_existe(tm
         tmp_path,
         _releases(
             ("v0.3.0", "v0.3.0", True),  # PyPI todavía no la tiene
-            ("v0.2.0", "v0.2.0", True),  # se publica
+            ("v1.2.3", "v1.2.3", True),  # se publica
             ("v4.5.6", "v4.5.6", False),  # ya publicada
             ("v0.0.9", "v0.0.9", True),  # sin etiqueta
             ("v0.0.8", "otro título", True),
             ("prueba", "prueba", True),
             ("v0.0.7", "v0.0.7", True),  # PyPI la tiene sin archivos
         ),
-        _pypi("0.2.0", "4.5.6", "0.0.9", "0.0.8", vacias=("0.0.7",)),
-        _etiquetas("v0.3.0", "v0.2.0", "v4.5.6", "v0.0.8", "v0.0.7", "prueba"),
+        _pypi("1.2.3", "4.5.6", "0.0.9", "0.0.8", vacias=("0.0.7",)),
+        _etiquetas("v0.3.0", "v1.2.3", "v4.5.6", "v0.0.8", "v0.0.7", "prueba"),
     )
     assert resultado.returncode == 0, resultado.stderr
-    assert resultado.stdout == "v0.2.0\n"
+    assert resultado.stdout == "v1.2.3\n"
     assert "v0.3.0: queda como borrador, PyPI todavía no tiene la versión." in resultado.stderr
-    assert "v0.2.0: PyPI ya tiene la versión y la etiqueta existe; se publica." in resultado.stderr
+    assert "v1.2.3: PyPI ya tiene la versión y la etiqueta existe; se publica." in resultado.stderr
     assert "v0.0.9: queda como borrador, la etiqueta no existe en el repositorio." in resultado.stderr
     assert "v0.0.8: queda como borrador, su título no es v0.0.8." in resultado.stderr
     assert "prueba: queda como borrador, su etiqueta no es vX.Y.Z." in resultado.stderr
