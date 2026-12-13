@@ -89,7 +89,7 @@ def test_verificar_una_version_fechada(raiz: Path, version: str) -> None:
     [
         ("0.0.9", "no trae la fecha: «## 0.0.9»"),
         ("0.0.8", "está vacía"),
-        ("0.3.0", "no tiene la versión 0.3.0"),
+        ("7.8.9", "no tiene la versión 7.8.9"),
         ("9.9.9", "no tiene la versión 9.9.9"),  # dentro de un bloque de código no es un título
     ],
 )
@@ -100,7 +100,7 @@ def test_verificar_falla(raiz: Path, version: str, mensaje: str) -> None:
 
 
 def test_las_notas_de_una_version_que_no_esta_fallan(raiz: Path) -> None:
-    resultado = _correr(NOTAS, "0.3.0", "--raiz", str(raiz))
+    resultado = _correr(NOTAS, "7.8.9", "--raiz", str(raiz))
     assert resultado.returncode == 1
     assert resultado.stdout == ""
 
@@ -160,7 +160,7 @@ def test_publica_el_borrador_cuya_version_esta_en_pypi_y_cuya_etiqueta_existe(tm
     resultado = _borradores(
         tmp_path,
         _releases(
-            ("v0.3.0", "v0.3.0", True),  # PyPI todavía no la tiene
+            ("v7.8.9", "v7.8.9", True),  # PyPI todavía no la tiene
             ("v1.2.3", "v1.2.3", True),  # se publica
             ("v4.5.6", "v4.5.6", False),  # ya publicada
             ("v0.0.9", "v0.0.9", True),  # sin etiqueta
@@ -169,11 +169,11 @@ def test_publica_el_borrador_cuya_version_esta_en_pypi_y_cuya_etiqueta_existe(tm
             ("v0.0.7", "v0.0.7", True),  # PyPI la tiene sin archivos
         ),
         _pypi("1.2.3", "4.5.6", "0.0.9", "0.0.8", vacias=("0.0.7",)),
-        _etiquetas("v0.3.0", "v1.2.3", "v4.5.6", "v0.0.8", "v0.0.7", "prueba"),
+        _etiquetas("v7.8.9", "v1.2.3", "v4.5.6", "v0.0.8", "v0.0.7", "prueba"),
     )
     assert resultado.returncode == 0, resultado.stderr
     assert resultado.stdout == "v1.2.3\n"
-    assert "v0.3.0: queda como borrador, PyPI todavía no tiene la versión." in resultado.stderr
+    assert "v7.8.9: queda como borrador, PyPI todavía no tiene la versión." in resultado.stderr
     assert "v1.2.3: PyPI ya tiene la versión y la etiqueta existe; se publica." in resultado.stderr
     assert "v0.0.9: queda como borrador, la etiqueta no existe en el repositorio." in resultado.stderr
     assert "v0.0.8: queda como borrador, su título no es v0.0.8." in resultado.stderr

@@ -48,7 +48,9 @@ from enrolamiento._generated.tipos import (
     EmpresasDatosParams,
     EmpresasPermisosParams,
     Estadisticas,
+    EstadoDePortabilidad,
     ListaDeRespaldos,
+    PortabilidadEstadoParams,
     PortabilidadSesionesParams,
     Respaldo,
     RespaldosConsultarParams,
@@ -1067,6 +1069,28 @@ class Portabilidad:
 
     def __init__(self, ejecutor: Ejecutor) -> None:
         self._ejecutor = ejecutor
+
+    def estado(
+        self,
+        *,
+        opciones: OpcionesDeLlamada | None = None,
+        **params: Unpack[PortabilidadEstadoParams],
+    ) -> EstadoDePortabilidad | None:
+        """Consultar el estado de la portabilidad de una empresa.
+
+        Operación `portabilidad_v1_estado` del contrato.
+
+        Parámetros:
+            rut: Obligatorio. El RUT de la empresa, con o sin puntos y con guion y dígito verificador (`11111111-1` o
+                `11.111.111-1`, `k` en minúscula o mayúscula). Sin él, o con un RUT inválido, la respuesta es el 500
+                `ERROR_GENERAL`.
+
+        Lanza ErrorDeConfiguracion sin enviar nada si los parámetros, las opciones o las credenciales no sirven;
+        ErrorDeApi o ErrorDeConexion si el pedido falla, tras los reintentos.
+        """
+        operacion = OPERACIONES["portabilidad_v1_estado"]
+        respuesta = self._ejecutor.ejecutar(operacion, params, opciones)
+        return cast("EstadoDePortabilidad | None", respuesta)
 
     def sesiones(
         self,

@@ -1385,6 +1385,225 @@
         }
       }
     },
+    "EstadoDePortabilidad": {
+      "descripcion": "En qué va la portabilidad de una empresa: lo mismo que el widget le muestra. Las claves vienen siempre, en el orden de esta tabla, con `null` explícito. Los ejemplos de la referencia muestran las claves ordenadas alfabéticamente: el orden real es el de esta tabla. Puede sumar claves nuevas al final en una versión menor: ignore las que no conozca.",
+      "propiedades": {
+        "accion": {
+          "descripcion": "`null`, o lo que el proceso espera para seguir: el mismo código de la acción requerida que muestra el widget y que lleva el aviso `portabilidad.requiere_accion`.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "propiedades": {
+              "codigo": {
+                "descripcion": "El código de la acción, por ejemplo `CERT_EXPIRADO` o `RESPALDO_FALLIDO`.",
+                "requerido": true,
+                "tipo": {
+                  "t": "texto"
+                }
+              }
+            },
+            "t": "objeto"
+          }
+        },
+        "actualizado": {
+          "descripcion": "Cuándo se calculó la respuesta: `aaaa-MM-ddTHH:mm:ss` con el desfase horario de Chile, `-03:00` o `-04:00` según la época del año. Puede tener hasta 10 segundos.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "avance": {
+          "descripcion": "En qué va la copia de los documentos desde el SII. No es `null` exactamente cuando `pantalla` es `respaldando`. Da el número de documentos, no un porcentaje ni un tiempo estimado. El número cambia cada pocos minutos.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "propiedades": {
+              "completos": {
+                "descripcion": "Cuántos ya se copiaron, de 0 a `listados`; `null` junto con `listados`.",
+                "requerido": true,
+                "tipo": {
+                  "anulable": true,
+                  "t": "entero"
+                }
+              },
+              "etapa": {
+                "descripcion": "`buscando`: todavía se arma la lista de documentos. `copiando`: se copian. `revisando`: se revisan los copiados y se completan los que faltan. `reintentando`: el último intento no copió ningún documento y se vuelve a intentar solo; los contadores siguen.",
+                "requerido": true,
+                "tipo": {
+                  "t": "texto",
+                  "valores": [
+                    "buscando",
+                    "copiando",
+                    "revisando",
+                    "reintentando"
+                  ]
+                }
+              },
+              "listados": {
+                "descripcion": "Cuántos documentos hay que copiar; `null` mientras no se sabe.",
+                "requerido": true,
+                "tipo": {
+                  "anulable": true,
+                  "t": "entero"
+                }
+              },
+              "proximo_intento": {
+                "descripcion": "Cuándo se vuelve a intentar, con el desfase horario de Chile, si la copia está en espera; `null` si no lo está.",
+                "requerido": true,
+                "tipo": {
+                  "anulable": true,
+                  "t": "texto"
+                }
+              }
+            },
+            "t": "objeto"
+          }
+        },
+        "etapas": {
+          "descripcion": "Las cinco etapas de la certificación, siempre en este orden.",
+          "requerido": true,
+          "tipo": {
+            "de": {
+              "propiedades": {
+                "clave": {
+                  "descripcion": "La etapa.",
+                  "requerido": true,
+                  "tipo": {
+                    "t": "texto",
+                    "valores": [
+                      "configuracion",
+                      "set_de_pruebas",
+                      "simulacion",
+                      "intercambio",
+                      "muestras_impresas"
+                    ]
+                  }
+                },
+                "estado": {
+                  "descripcion": "Si la etapa está hecha, en curso o pendiente.",
+                  "requerido": true,
+                  "tipo": {
+                    "t": "texto",
+                    "valores": [
+                      "hecha",
+                      "en_curso",
+                      "pendiente"
+                    ]
+                  }
+                }
+              },
+              "t": "objeto"
+            },
+            "t": "lista"
+          }
+        },
+        "finalizada": {
+          "descripcion": "`true` solo cuando `pantalla` es `cierre`.",
+          "requerido": true,
+          "tipo": {
+            "t": "booleano"
+          }
+        },
+        "pantalla": {
+          "descripcion": "La pantalla del widget. `certificado` es el comienzo (también para un RUT que su cuenta no conoce); `preparando` y `certificando`, la certificación en curso; `accion_requerida`, el proceso espera algo (ver `accion`); `respaldando`, la copia de los documentos desde el SII (ver `avance`); `declarar` y `declarando`, la declaración ante el SII; `esperando_resolucion`, la espera de la resolución; `cierre`, terminó.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto",
+            "valores": [
+              "certificado",
+              "certificando",
+              "accion_requerida",
+              "respaldando",
+              "declarar",
+              "esperando_resolucion",
+              "cierre",
+              "preparando",
+              "declarando"
+            ]
+          }
+        },
+        "paso": {
+          "descripcion": "El paso del widget, de 1 a 8.",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        },
+        "resolucion": {
+          "descripcion": "`null`, o la resolución del SII, cuando ya la hay.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "propiedades": {
+              "fecha": {
+                "descripcion": "La fecha de la resolución, `aaaa-MM-dd`, o `null` si no se conoce.",
+                "requerido": true,
+                "tipo": {
+                  "anulable": true,
+                  "t": "texto"
+                }
+              },
+              "numero": {
+                "descripcion": "El número de la resolución.",
+                "requerido": true,
+                "tipo": {
+                  "t": "entero"
+                }
+              }
+            },
+            "t": "objeto"
+          }
+        },
+        "resumen": {
+          "descripcion": "`null`, o los contadores del respaldo terminado.",
+          "requerido": true,
+          "tipo": {
+            "anulable": true,
+            "propiedades": {
+              "emitidos": {
+                "descripcion": "Documentos emitidos en el respaldo.",
+                "requerido": true,
+                "tipo": {
+                  "anulable": true,
+                  "t": "entero"
+                }
+              },
+              "faltantes": {
+                "descripcion": "Documentos que no se pudieron copiar.",
+                "requerido": true,
+                "tipo": {
+                  "anulable": true,
+                  "t": "entero"
+                }
+              },
+              "recibidos": {
+                "descripcion": "Documentos recibidos en el respaldo.",
+                "requerido": true,
+                "tipo": {
+                  "anulable": true,
+                  "t": "entero"
+                }
+              }
+            },
+            "t": "objeto"
+          }
+        },
+        "rut": {
+          "descripcion": "El RUT consultado, sin puntos, con guion y `K` mayúscula.",
+          "requerido": true,
+          "tipo": {
+            "t": "texto"
+          }
+        },
+        "siguiente_consulta_en": {
+          "descripcion": "En cuántos segundos conviene volver a consultar. `0`: no hace falta volver a consultar hasta que algo cambie de su lado (por ejemplo, la empresa vuelve a abrir el widget).",
+          "requerido": true,
+          "tipo": {
+            "t": "entero"
+          }
+        }
+      }
+    },
     "ListaDeRespaldos": {
       "descripcion": "Los respaldos de una empresa, el más nuevo primero.",
       "propiedades": {
@@ -5474,6 +5693,54 @@
     {
       "ambiente": "no",
       "ambienteObligatorio": false,
+      "cuerpo": "ninguno",
+      "enCabecera": {},
+      "enCuerpo": [],
+      "enQuery": [
+        "rut"
+      ],
+      "enRuta": [],
+      "grupo": [
+        "portabilidad"
+      ],
+      "id": "portabilidad_v1_estado",
+      "idempotente": true,
+      "irreversible": false,
+      "metodo": "GET",
+      "nombre": "estado",
+      "parametros": {
+        "rut": {
+          "descripcion": "Obligatorio. El RUT de la empresa, con o sin puntos y con guion y dígito verificador (`11111111-1` o `11.111.111-1`, `k` en minúscula o mayúscula). Sin él, o con un RUT inválido, la respuesta es el 500 `ERROR_GENERAL`.",
+          "requerido": false,
+          "tipo": {
+            "t": "texto"
+          }
+        }
+      },
+      "queryFija": {},
+      "reintentable": {
+        "automatico": [
+          "409",
+          "FUNCION_NO_VERIFICABLE"
+        ],
+        "manual": [
+          "ERROR_GENERAL"
+        ],
+        "nunca": [
+          "FUNCION_NO_CONTRATADA",
+          "PRODUCCION_NO_HABILITADA"
+        ]
+      },
+      "respuesta": {
+        "nombre": "EstadoDePortabilidad",
+        "t": "ref"
+      },
+      "resumen": "Consultar el estado de la portabilidad de una empresa.",
+      "ruta": "/v1/portabilidad/estado"
+    },
+    {
+      "ambiente": "no",
+      "ambienteObligatorio": false,
       "cuerpo": "plano",
       "enCabecera": {},
       "enCuerpo": [
@@ -5722,5 +5989,5 @@
       "ruta": "/v1/respaldos"
     }
   ],
-  "versionDelContrato": "1.20.0"
+  "versionDelContrato": "1.21.0"
 }

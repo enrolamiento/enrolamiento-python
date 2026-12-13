@@ -215,6 +215,13 @@ except ErrorDeConexion as e:
 except EnrolamientoError as e:
     texto: str = str(e)
 
+estado = cliente.portabilidad.estado(rut="11111111-1", opciones={"max_reintentos": 0})
+if estado is not None:
+    pantalla: str | None = estado.get("pantalla")
+    siguiente: int | None = estado.get("siguiente_consulta_en")
+    avance = estado.get("avance")
+    copiados: int | None = avance.get("completos") if avance is not None else None
+
 firmadas: dict[str, str] = webhooks.firmar(b'{"evento":"prueba"}', "secreto", "2026-11-30T09:00:00-03:00")
 evento: dict[str, object] = webhooks.verificar(
     b'{"evento":"prueba"}', firmadas, secreto="secreto", tolerancia_ms=1000, ahora=0
@@ -243,6 +250,9 @@ ClienteEnrolamiento(ambiente=0, dormir=None)  # mal: los sustitutos son de _para
 cliente.caf = cliente.caf  # mal: los grupos son de solo lectura
 opciones: OpcionesDeLlamada = {"timeout_ms": 1, "espera_maxima_ms": 1}  # mal: espera_maxima_ms es del cliente
 cliente.caf.listar(rut="1", tipoDocumento=33, opciones={"max_reintentos": "2"})  # mal: max_reintentos es int
+cliente.portabilidad.estado(rut=11111111)  # mal: el RUT es un texto
+cliente.portabilidad.estado(rut="11111111-1", ambiente=0)  # mal: estado no recibe ambiente
+paso: str | None = (cliente.portabilidad.estado(rut="11111111-1") or {}).get("paso")  # mal: paso es int
 ErrorDeApi(operacion="caf_v1_listar", status=500)  # mal: faltan campos
 ErrorDeConexion("caf_v1_listar", True)  # mal: los campos van por nombre
 codigo: int = un_error().codigo  # mal: codigo es str | None

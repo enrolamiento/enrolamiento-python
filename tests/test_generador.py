@@ -232,13 +232,13 @@ def test_un_argumento_que_no_sirve_sale_con_dos(argumentos: list[str]) -> None:
 
 
 def test_la_version_del_contrato_es_la_del_catalogo() -> None:
-    assert VERSION_DEL_CONTRATO == "1.20.0" == catalogo()["versionDelContrato"]
+    assert VERSION_DEL_CONTRATO == "1.21.0" == catalogo()["versionDelContrato"]
 
 
 def test_hay_una_operacion_por_cada_una_del_catalogo() -> None:
     ids = [op["id"] for op in catalogo()["operaciones"]]
 
-    assert len(OPERACIONES) == 34
+    assert len(OPERACIONES) == 35
     assert list(OPERACIONES) == ids
     for id_, op in OPERACIONES.items():
         assert isinstance(op, Operacion)
@@ -344,7 +344,7 @@ def test_un_metodo_por_operacion_que_llama_al_ejecutor_con_su_operacion() -> Non
         assert opciones_ is opciones
         assert respuesta == {"respuesta": esperada["id"]}
         vistos += 1
-    assert vistos == len(ejecutor.llamadas) == 34
+    assert vistos == len(ejecutor.llamadas) == 35
 
 
 def test_los_nombres_de_los_metodos() -> None:

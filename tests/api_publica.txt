@@ -182,6 +182,7 @@ cliente.empresas  (Empresas)
     permisos(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[EmpresasPermisosParams]) -> bool | None
 
 cliente.portabilidad  (Portabilidad)
+    estado(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[PortabilidadEstadoParams]) -> EstadoDePortabilidad | None
     sesiones(*, opciones: OpcionesDeLlamada | None = None, **params: Unpack[PortabilidadSesionesParams]) -> SesionDePortabilidad | None
 
 cliente.respaldos  (Respaldos)
@@ -443,6 +444,9 @@ class EmpresasPermisosParams(TypedDict, total=True)
     ambiente: Literal[0, 1]
     rutEmpresa: str (requerido)
     rutUsuario: str (requerido)
+
+class PortabilidadEstadoParams(TypedDict, total=True)
+    rut: str
 
 class PortabilidadSesionesParams(TypedDict, total=True)
     email: str | None

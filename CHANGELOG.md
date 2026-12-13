@@ -6,6 +6,24 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue
 
 ## Sin publicar
 
+## 0.3.0 - 2026-12-13
+
+Generada de la versión **1.21.0** del contrato OpenAPI de la API de Enrolamiento (la 0.2.0, de la 1.20.0).
+
+### Agregado
+
+- `portabilidad.estado(rut=...)` (`portabilidad_v1_estado`, contrato 1.21.0): en qué va la portabilidad de una
+  empresa, lo mismo que le muestra el widget, con o sin el widget abierto. Devuelve `paso`, `pantalla`, `etapas`,
+  `accion`, `avance` (los documentos copiados desde el SII mientras `pantalla` es `respaldando`), `finalizada`,
+  `resolucion`, `resumen`, `siguiente_consulta_en` y `actualizado`. Solo lee: se repite sola tras una falla de red,
+  como las demás lecturas. Vuelva a consultar después de los segundos de `siguiente_consulta_en`; en `0`, no hace
+  falta. Un RUT que su cuenta no tiene en portabilidad responde el estado inicial, no un error. La confirmación sigue
+  siendo el webhook (`certificacion.finalizada`, `respaldo.finalizado`): esta lectura es para mostrar el avance.
+
+  ```python
+  estado = cliente.portabilidad.estado(rut="11111111-1")
+  ```
+
 ## 0.2.0 - 2026-12-11
 
 Generada de la versión **1.20.0** del contrato OpenAPI de la API de Enrolamiento (la 0.1.0, de la 1.19.0).
