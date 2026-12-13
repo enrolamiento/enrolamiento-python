@@ -1,5 +1,5 @@
 # Generado por tools/generate.py desde contract/catalog.json. No editar.
-"""Las 35 operaciones del contrato 1.21.0, por `operationId`.
+"""Las 35 operaciones del contrato 1.21.1, por `operationId`.
 
 Los alias (`x-alias-de`) no están. Los parámetros que van en una cabecera se llaman como la cabecera, sin `X-` y en
 snake_case (guía 1); los demás conservan el nombre del contrato.
@@ -11,7 +11,7 @@ from typing import Final
 
 from enrolamiento._nucleo.operacion import Operacion, Parametro, Reintentable
 
-VERSION_DEL_CONTRATO: Final = "1.21.0"
+VERSION_DEL_CONTRATO: Final = "1.21.1"
 """`info.version` del contrato del que se generó este SDK."""
 
 _TODAS: Final[dict[str, Operacion]] = {

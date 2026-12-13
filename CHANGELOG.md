@@ -6,6 +6,23 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue
 
 ## Sin publicar
 
+## 0.3.1 - 2026-12-13
+
+Generada de la versión **1.21.1** del contrato OpenAPI de la API de Enrolamiento (la 0.3.0, de la 1.21.0). Sin
+cambios en la API del SDK: el contrato cambia solo en su documentación.
+
+### Cambiado
+
+- `VERSION_DEL_CONTRATO` es `"1.21.1"`.
+- El parámetro `rut` de `portabilidad.estado` (`portabilidad_v1_estado`) trae un ejemplo en el contrato
+  (`11111111-1`), y los ejemplos de código de esa operación lo pasan. Ojo: el contrato lo sigue declarando opcional,
+  y el SDK también, pero la operación lo exige: sin `rut`, o con un RUT inválido, la API responde el 500
+  `ERROR_GENERAL` («El RUT no puede ser nulo.»). Páselo siempre.
+
+  ```python
+  estado = cliente.portabilidad.estado(rut="11111111-1")
+  ```
+
 ## 0.3.0 - 2026-12-13
 
 Generada de la versión **1.21.0** del contrato OpenAPI de la API de Enrolamiento (la 0.2.0, de la 1.20.0).
