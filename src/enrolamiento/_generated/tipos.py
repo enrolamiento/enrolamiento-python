@@ -1104,6 +1104,94 @@ class Estadisticas(TypedDict, total=False):
     """Total de certificaciones."""
 
 
+class EstadoDePortabilidad(TypedDict, total=False):
+    """En qué va la portabilidad de una empresa: lo mismo que el widget le muestra. Las claves vienen siempre, en el
+    orden de esta tabla, con `null` explícito. Los ejemplos de la referencia muestran las claves ordenadas
+    alfabéticamente: el orden real es el de esta tabla. Puede sumar claves nuevas al final en una versión menor: ignore
+    las que no conozca.
+    """
+
+    accion: "EstadoDePortabilidadAccion | None"
+    """`null`, o lo que el proceso espera para seguir: el mismo código de la acción requerida que muestra el widget y
+    que lleva el aviso `portabilidad.requiere_accion`.
+    """
+    actualizado: str
+    """Cuándo se calculó la respuesta: `aaaa-MM-ddTHH:mm:ss` con el desfase horario de Chile, `-03:00` o `-04:00`
+    según la época del año. Puede tener hasta 10 segundos.
+    """
+    avance: "EstadoDePortabilidadAvance | None"
+    """En qué va la copia de los documentos desde el SII. No es `null` exactamente cuando `pantalla` es
+    `respaldando`. Da el número de documentos, no un porcentaje ni un tiempo estimado. El número cambia cada pocos
+    minutos.
+    """
+    etapas: "list[EstadoDePortabilidadEtapas]"
+    """Las cinco etapas de la certificación, siempre en este orden."""
+    finalizada: bool
+    """`true` solo cuando `pantalla` es `cierre`."""
+    pantalla: str
+    """La pantalla del widget. `certificado` es el comienzo (también para un RUT que su cuenta no conoce);
+    `preparando` y `certificando`, la certificación en curso; `accion_requerida`, el proceso espera algo (ver `accion`);
+    `respaldando`, la copia de los documentos desde el SII (ver `avance`); `declarar` y `declarando`, la declaración
+    ante el SII; `esperando_resolucion`, la espera de la resolución; `cierre`, terminó.
+    """
+    paso: int
+    """El paso del widget, de 1 a 8."""
+    resolucion: "EstadoDePortabilidadResolucion | None"
+    """`null`, o la resolución del SII, cuando ya la hay."""
+    resumen: "EstadoDePortabilidadResumen | None"
+    """`null`, o los contadores del respaldo terminado."""
+    rut: str
+    """El RUT consultado, sin puntos, con guion y `K` mayúscula."""
+    siguiente_consulta_en: int
+    """En cuántos segundos conviene volver a consultar. `0`: no hace falta volver a consultar hasta que algo cambie
+    de su lado (por ejemplo, la empresa vuelve a abrir el widget).
+    """
+
+
+class EstadoDePortabilidadAccion(TypedDict, total=False):
+    codigo: str
+    """El código de la acción, por ejemplo `CERT_EXPIRADO` o `RESPALDO_FALLIDO`."""
+
+
+class EstadoDePortabilidadAvance(TypedDict, total=False):
+    completos: int | None
+    """Cuántos ya se copiaron, de 0 a `listados`; `null` junto con `listados`."""
+    etapa: str
+    """`buscando`: todavía se arma la lista de documentos. `copiando`: se copian. `revisando`: se revisan los
+    copiados y se completan los que faltan. `reintentando`: el último intento no copió ningún documento y se vuelve a
+    intentar solo; los contadores siguen.
+    """
+    listados: int | None
+    """Cuántos documentos hay que copiar; `null` mientras no se sabe."""
+    proximo_intento: str | None
+    """Cuándo se vuelve a intentar, con el desfase horario de Chile, si la copia está en espera; `null` si no lo
+    está.
+    """
+
+
+class EstadoDePortabilidadEtapas(TypedDict, total=False):
+    clave: str
+    """La etapa."""
+    estado: str
+    """Si la etapa está hecha, en curso o pendiente."""
+
+
+class EstadoDePortabilidadResolucion(TypedDict, total=False):
+    fecha: str | None
+    """La fecha de la resolución, `aaaa-MM-dd`, o `null` si no se conoce."""
+    numero: int
+    """El número de la resolución."""
+
+
+class EstadoDePortabilidadResumen(TypedDict, total=False):
+    emitidos: int | None
+    """Documentos emitidos en el respaldo."""
+    faltantes: int | None
+    """Documentos que no se pudieron copiar."""
+    recibidos: int | None
+    """Documentos recibidos en el respaldo."""
+
+
 class ListaDeRespaldos(TypedDict, total=False):
     """Los respaldos de una empresa, el más nuevo primero."""
 
@@ -1138,6 +1226,16 @@ class PendienteDeUltimoFolio(TypedDict, total=False):
     """Identificador opaco de la solicitud en el SII."""
     Periodo: str | None
     """Periodo (yyyy-MM) que esa solicitud cubre."""
+
+
+class PortabilidadEstadoParams(TypedDict):
+    """Los parámetros de `cliente.portabilidad.estado()`."""
+
+    rut: NotRequired[str]
+    """Obligatorio. El RUT de la empresa, con o sin puntos y con guion y dígito verificador (`11111111-1` o
+    `11.111.111-1`, `k` en minúscula o mayúscula). Sin él, o con un RUT inválido, la respuesta es el 500
+    `ERROR_GENERAL`.
+    """
 
 
 class PortabilidadSesionesParams(TypedDict):

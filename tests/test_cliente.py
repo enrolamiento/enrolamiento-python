@@ -80,7 +80,7 @@ def error_de(funcion: Callable[..., object], *args: object, **kwargs: object) ->
 
 def test_las_constantes_de_clase() -> None:
     assert ClienteEnrolamiento.VERSION == enrolamiento.VERSION
-    assert ClienteEnrolamiento.VERSION_DEL_CONTRATO == enrolamiento.VERSION_DEL_CONTRATO == "1.20.0"
+    assert ClienteEnrolamiento.VERSION_DEL_CONTRATO == enrolamiento.VERSION_DEL_CONTRATO == "1.21.0"
     assert ClienteEnrolamiento.URL_DEL_SANDBOX == "https://sandbox.enrolamiento.cl"
 
 
@@ -455,6 +455,26 @@ def test_la_query_y_la_ruta_como_en_node() -> None:
     url = t.pedidos[0]["url"]
     assert "/v1/caf/a%20b%2B%C3%B1~/anulacion-masiva/33/anular/1/2?" in url
     assert url.endswith("?mensaje=x+y%7E*%27&ambiente=1")
+
+
+def test_portabilidad_estado_es_un_get_con_el_rut_en_la_query_y_sin_ambiente() -> None:
+    cuerpo = b'{"rut":"11111111-1","paso":6,"pantalla":"respaldando","finalizada":false,"siguiente_consulta_en":60}'
+    t = Falso(Respuesta(status=200, cabeceras={}, cuerpo=cuerpo))
+    estado = cliente(t, ambiente=1).portabilidad.estado(rut="11.111.111-1")
+    assert estado is not None
+    assert estado.get("pantalla") == "respaldando"
+    assert estado.get("siguiente_consulta_en") == 60
+    pedido = t.pedidos[0]
+    assert pedido["metodo"] == "GET"
+    assert pedido["url"] == "https://api.enrolamiento.cl/v1/portabilidad/estado?rut=11.111.111-1"
+    assert pedido["cuerpo"] is None
+    assert "Content-Type" not in pedido["cabeceras"]
+
+
+def test_portabilidad_estado_se_repite_tras_una_falla_de_red() -> None:
+    t = Falso(FallaDeRed(tiempo_agotado=True, pudo_enviarse=True), OK)
+    assert cliente(t).portabilidad.estado(rut="11111111-1") == {"ok": True}
+    assert len(t.pedidos) == 2
 
 
 @pytest.mark.parametrize(

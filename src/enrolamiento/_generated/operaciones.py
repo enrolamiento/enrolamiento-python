@@ -1,5 +1,5 @@
 # Generado por tools/generate.py desde contract/catalog.json. No editar.
-"""Las 34 operaciones del contrato 1.20.0, por `operationId`.
+"""Las 35 operaciones del contrato 1.21.0, por `operationId`.
 
 Los alias (`x-alias-de`) no están. Los parámetros que van en una cabecera se llaman como la cabecera, sin `X-` y en
 snake_case (guía 1); los demás conservan el nombre del contrato.
@@ -11,7 +11,7 @@ from typing import Final
 
 from enrolamiento._nucleo.operacion import Operacion, Parametro, Reintentable
 
-VERSION_DEL_CONTRATO: Final = "1.20.0"
+VERSION_DEL_CONTRATO: Final = "1.21.0"
 """`info.version` del contrato del que se generó este SDK."""
 
 _TODAS: Final[dict[str, Operacion]] = {
@@ -1366,6 +1366,29 @@ _TODAS: Final[dict[str, Operacion]] = {
             "rutEmpresa": Parametro(requerido=True, tipo={"t": "texto"}),
             "rutUsuario": Parametro(requerido=True, tipo={"t": "texto"}),
         },
+    ),
+    "portabilidad_v1_estado": Operacion(
+        id="portabilidad_v1_estado",
+        grupo=("portabilidad",),
+        nombre="estado",
+        metodo="GET",
+        ruta="/v1/portabilidad/estado",
+        en_ruta=(),
+        en_query=("rut",),
+        en_cabecera={},
+        en_cuerpo=(),
+        cuerpo="ninguno",
+        idempotente=True,
+        irreversible=False,
+        ambiente="no",
+        ambiente_obligatorio=False,
+        query_fija={},
+        reintentable=Reintentable(
+            automatico=("409", "FUNCION_NO_VERIFICABLE"),
+            manual=("ERROR_GENERAL",),
+            nunca=("FUNCION_NO_CONTRATADA", "PRODUCCION_NO_HABILITADA"),
+        ),
+        parametros={"rut": Parametro(requerido=False, tipo={"t": "texto"})},
     ),
     "portabilidad_v1_sesiones": Operacion(
         id="portabilidad_v1_sesiones",

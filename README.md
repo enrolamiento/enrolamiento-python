@@ -76,7 +76,7 @@ El cliente tiene un método por operación de la API, agrupados como en la
 | `caf` | `anulacion_masiva_anular`, `anulacion_masiva_listar`, `anulados`, `anular`, `consulta`, `descargar`, `detalle_folios`, `detalle_folios_todos`, `estado_folios`, `listar`, `olvidar_memoria`, `reobtener`, `vencidos` |
 | `certificados` | `descargar_e_cert`, `solicitar`, `validar` |
 | `empresas` | `datos`, `permisos` |
-| `portabilidad` | `sesiones` |
+| `portabilidad` | `estado`, `sesiones` |
 | `respaldos` | `consultar`, `descargar`, `listar` |
 
 ### Parámetros
