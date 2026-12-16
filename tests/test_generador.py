@@ -232,7 +232,7 @@ def test_un_argumento_que_no_sirve_sale_con_dos(argumentos: list[str]) -> None:
 
 
 def test_la_version_del_contrato_es_la_del_catalogo() -> None:
-    assert VERSION_DEL_CONTRATO == "1.21.1" == catalogo()["versionDelContrato"]
+    assert VERSION_DEL_CONTRATO == "1.23.0" == catalogo()["versionDelContrato"]
 
 
 def test_hay_una_operacion_por_cada_una_del_catalogo() -> None:
